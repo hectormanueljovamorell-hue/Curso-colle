@@ -1,4 +1,4 @@
-﻿const CACHE='colle-coach-v5';
+﻿const CACHE='colle-coach-v6';
 const ASSETS=[
   './','./index.html','./manifest.json','./engineWorker.js',
   'https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.min.js',
