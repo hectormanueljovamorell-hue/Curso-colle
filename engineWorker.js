@@ -1,17 +1,13 @@
-﻿let engine=null;
-self.onmessage=async e=>{
-  const msg=e.data;
-  if(typeof msg==='string'&&msg==='uci'){
-    try{
-      importScripts('https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js');
-      engine=new Stockfish();
-      engine.onmessage=line=>self.postMessage(line);
-      engine.postMessage('uci');
-      engine.postMessage('setoption name Hash value 32');
-    }catch(err){
-      self.postMessage('info string Motor no disponible: '+err.message);
-    }
-    return;
+// engineWorker.js — carga Stockfish.js (asm.js, funciona en cualquier navegador)
+try {
+  importScripts('https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js');
+  // En un Worker, stockfish.js instala su propio onmessage automáticamente.
+  // Fallback por si esta build no lo hace:
+  if (typeof onmessage !== 'function' && typeof STOCKFISH === 'function') {
+    var engine = STOCKFISH();
+    engine.onmessage = function (line) { self.postMessage(line); };
+    self.onmessage = function (e) { engine.postMessage(e.data); };
   }
-  if(engine){engine.postMessage(msg)}
-};
+} catch (err) {
+  self.postMessage('error ' + err.message);
+}
