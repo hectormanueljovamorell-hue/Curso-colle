@@ -1,4 +1,4 @@
-const CACHE='colle-v7';
+const CACHE='colle-v9';
 const ASSETS=[
   './','./index.html','./manifest.json',
   'https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.min.js'
