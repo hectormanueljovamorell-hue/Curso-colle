@@ -1,1589 +1,596 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <meta name="theme-color" content="#161512">
-<title>Colle Coach · Entrenador Personal</title>
+<title>Colle Coach</title>
 <link rel="manifest" href="manifest.json">
 <style>
-:root{
-  --bg:#161512;--surface:#262421;--surface2:#302e2b;--surface3:#3a3835;
-  --accent:#81b64c;--accent-hover:#95c95a;--good:#81b64c;--bad:#e0695a;
-  --hint:#e8b84b;--info:#5b8dd6;--text:#e8e6e3;--muted:#9e9c98;
-  --light:#ebecd0;--dark:#779556;
-}
+:root{--bg:#161512;--s:#262421;--s2:#302e2b;--s3:#3a3835;--ac:#81b64c;--ach:#95c95a;--gd:#81b64c;--bd:#e0695a;--hn:#e8b84b;--tx:#e8e6e3;--mu:#9e9c98;--lt:#ebecd0;--dk:#779556}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
-nav{background:var(--surface);border-bottom:1px solid var(--surface3);padding:8px;display:flex;gap:4px;overflow-x:auto;position:sticky;top:0;z-index:30;-webkit-overflow-scrolling:touch}
-nav button{background:transparent;border:none;color:var(--muted);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:.83rem;font-weight:600;white-space:nowrap;transition:.15s}
-nav button:hover{background:var(--surface2);color:var(--text)}
-nav button.active{background:var(--accent);color:#161512}
-main{flex:1;max-width:960px;margin:0 auto;padding:16px;width:100%}
-.view{display:none;animation:fade .2s}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+.hidden{display:none!important}
+
+/* SETUP */
+.setup{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;z-index:100}
+.setup-card{max-width:420px;width:100%;background:var(--s);border-radius:16px;padding:28px 22px;border:1px solid var(--s3);text-align:center}
+.setup-logo{font-size:3rem;line-height:1;margin-bottom:8px}
+.setup-card h1{font-size:1.5rem;margin-bottom:4px;color:#fff}
+.setup-tag{color:var(--mu);font-size:.85rem;margin-bottom:20px}
+.setup-prog{height:6px;background:var(--s2);border-radius:3px;overflow:hidden;margin-bottom:8px}
+.setup-bar{height:100%;background:var(--ac);width:0;transition:width .4s ease}
+.setup-pct{font-size:.72rem;color:var(--mu);margin-bottom:14px;font-family:monospace}
+.setup-status{font-size:.85rem;color:var(--tx);margin-bottom:16px;min-height:22px}
+.setup-steps{list-style:none;text-align:left;margin-bottom:20px}
+.setup-steps li{padding:6px 0;font-size:.82rem;color:var(--mu);display:flex;align-items:center;gap:8px}
+.setup-steps li .ck{width:18px;height:18px;border-radius:50%;background:var(--s2);display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0}
+.setup-steps li.done{color:var(--tx)}
+.setup-steps li.done .ck{background:var(--ac);color:#161512}
+.setup-steps li.fail .ck{background:var(--bd);color:#fff}
+.setup-btn{width:100%;background:var(--ac);color:#161512;border:none;padding:14px;border-radius:10px;font-weight:700;font-size:.95rem;cursor:pointer}
+.setup-btn:disabled{background:var(--s2);color:var(--mu);cursor:not-allowed}
+
+/* APP */
+.nav{background:var(--s);border-bottom:1px solid var(--s3);display:flex;position:sticky;top:0;z-index:20;overflow-x:auto}
+.nav button{flex:1;min-width:64px;background:transparent;border:none;color:var(--mu);padding:11px 6px;font-size:.76rem;font-weight:600;cursor:pointer;border-bottom:2px solid transparent}
+.nav button.active{color:var(--ac);border-bottom-color:var(--ac)}
+main{max-width:900px;margin:0 auto;padding:14px;padding-bottom:40px}
+.view{display:none;animation:fi .2s}
 .view.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-h2{font-size:1.15rem;margin-bottom:10px;color:#fff}
-h3{font-size:.95rem;margin-bottom:6px;color:#fff}
-.section-title{display:flex;align-items:center;gap:8px;margin:18px 0 10px;font-size:.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:1px;font-weight:700}
-.section-title::before{content:'';width:4px;height:14px;background:var(--accent);border-radius:2px}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+h2{font-size:1.1rem;margin-bottom:10px;color:#fff}
+.sec{display:flex;align-items:center;gap:6px;margin:16px 0 8px;font-size:.72rem;color:var(--ac);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.sec::before{content:'';width:3px;height:12px;background:var(--ac);border-radius:2px}
 
 /* HOME */
-.hero{background:linear-gradient(135deg,var(--surface) 0%,#1e2a1a 100%);border-radius:14px;padding:20px;margin-bottom:16px;border:1px solid var(--surface3)}
-.hero h2{font-size:1.4rem;margin-bottom:6px}
-.hero p{color:var(--muted);font-size:.86rem;line-height:1.5}
-.dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
-.stat-card{background:var(--surface);border:1px solid var(--surface3);border-radius:12px;padding:14px;text-align:center}
-.stat-card .num{font-size:1.8rem;font-weight:800;color:var(--accent);line-height:1}
-.stat-card .lbl{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:6px}
-.stat-card.due .num{color:var(--hint)}
-.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-.quick-actions button{background:var(--accent);color:#161512;border:none;padding:16px;border-radius:12px;font-weight:700;font-size:.9rem;cursor:pointer;transition:.15s}
-.quick-actions button:hover{background:var(--accent-hover);transform:translateY(-2px)}
-.quick-actions button.secondary{background:var(--surface);color:var(--text);border:1px solid var(--surface3)}
-.quick-actions button.secondary:hover{border-color:var(--accent);background:var(--surface)}
+.hero{background:linear-gradient(135deg,var(--s),#1e2a1a);border-radius:12px;padding:18px;margin-bottom:14px;border:1px solid var(--s3)}
+.hero h2{font-size:1.25rem;margin-bottom:4px}
+.hero p{color:var(--mu);font-size:.82rem;line-height:1.5}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:14px}
+.st{background:var(--s);border:1px solid var(--s3);border-radius:10px;padding:12px;text-align:center}
+.st .n{font-size:1.6rem;font-weight:800;color:var(--ac);line-height:1}
+.st .l{font-size:.68rem;color:var(--mu);text-transform:uppercase;margin-top:5px;letter-spacing:.4px}
+.st.due .n{color:var(--hn)}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qa button{background:var(--ac);color:#161512;border:none;padding:14px;border-radius:10px;font-weight:700;font-size:.84rem;cursor:pointer}
+.qa button.sec2{background:var(--s);color:var(--tx);border:1px solid var(--s3)}
+.qa button:active{transform:scale(.97)}
 
-/* LESSON LIST */
-.lesson-card{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--surface);border:1px solid var(--surface3);border-radius:10px;padding:13px 14px;margin-bottom:8px;cursor:pointer;text-align:left;color:var(--text);transition:.15s}
-.lesson-card:hover{border-color:var(--accent);transform:translateY(-1px)}
-.lesson-card strong{display:block;font-size:.92rem;margin-bottom:3px}
-.lesson-card p{font-size:.75rem;color:var(--muted);line-height:1.35}
-.lesson-card .badge{font-size:.68rem;padding:4px 9px;border-radius:8px;background:var(--surface3);color:#c0c8d8;white-space:nowrap;margin-left:8px;font-weight:700}
-.lesson-card.due{border-color:var(--accent)}
-.lesson-card.due .badge{background:var(--accent);color:#161512}
-.lesson-card.done{border-color:#2e4d1e}
-.lesson-card.done .badge{background:#2e4d1e;color:var(--accent)}
-.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
-.tag{font-size:.65rem;padding:2px 6px;border-radius:4px;background:var(--surface2);color:var(--muted)}
-.tag.defense{background:#3a2d1e;color:#e8b84b}
-.tag.tactic{background:#3a1e1e;color:#e0695a}
-.tag.fund{background:#1e2e1e;color:var(--accent)}
+/* LIST */
+.lc{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--s);border:1px solid var(--s3);border-radius:10px;padding:12px 13px;margin-bottom:7px;cursor:pointer;text-align:left;color:var(--tx)}
+.lc:active{transform:scale(.99)}
+.lc strong{display:block;font-size:.87rem;margin-bottom:2px}
+.lc p{font-size:.72rem;color:var(--mu);line-height:1.3}
+.lc .bg{font-size:.66rem;padding:3px 8px;border-radius:6px;background:var(--s3);color:#c0c8d8;white-space:nowrap;margin-left:8px;font-weight:700;flex-shrink:0}
+.lc.due{border-color:var(--ac)}
+.lc.due .bg{background:var(--ac);color:#161512}
+.tag{display:inline-block;font-size:.62rem;padding:1px 5px;border-radius:3px;background:var(--s2);color:var(--mu);margin-right:3px;margin-top:3px}
 
-/* BOARD (shared) */
-.board-wrap{position:relative;max-width:480px;margin:0 auto;width:100%}
-.board-frame{background:var(--surface);border-radius:6px;padding:6px;box-shadow:0 4px 18px rgba(0,0,0,.5)}
-.player-bar{display:flex;justify-content:space-between;align-items:center;padding:5px 6px;font-size:.78rem;color:var(--text)}
-.player-bar .name{font-weight:600}
-.captured{display:flex;gap:1px;font-size:1rem;line-height:1}
-.captured .w{color:#fafafa;text-shadow:0 0 1px #000}
-.captured .b{color:#1a1a1a;text-shadow:0 0 1px rgba(255,255,255,.5)}
-.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:2px;overflow:hidden;user-select:none;-webkit-user-select:none}
-.square{display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;font-size:min(7vw,2.3rem);touch-action:manipulation}
-.square.light{background:var(--light)}
-.square.dark{background:var(--dark)}
-.square.selected{box-shadow:inset 0 0 0 4px var(--hint)}
-.square.last-move{box-shadow:inset 0 0 0 3px rgba(232,184,75,.6)}
-.square.hint{box-shadow:inset 0 0 0 3px rgba(129,182,76,.9);animation:pulse 1.2s infinite}
-.square.legal::after{content:'';position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(0,0,0,.35)}
-.square.legal.occupied::after{width:80%;height:80%;background:transparent;border:4px solid rgba(0,0,0,.35)}
-@keyframes pulse{50%{box-shadow:inset 0 0 0 3px rgba(129,182,76,.4)}}
-.square .coord-file{position:absolute;bottom:1px;right:3px;font-size:9px;font-weight:700;opacity:.65;pointer-events:none}
-.square .coord-rank{position:absolute;top:1px;left:3px;font-size:9px;font-weight:700;opacity:.65;pointer-events:none}
-.square.light .coord-file,.square.light .coord-rank{color:var(--dark)}
-.square.dark .coord-file,.square.dark .coord-rank{color:var(--light)}
-.piece{line-height:1;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
-.piece.w{color:#fff;text-shadow:0 0 2px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
-.piece.b{color:#1a1a1a;text-shadow:0 0 2px rgba(255,255,255,.5)}
-.arrows{position:absolute;top:6px;left:6px;right:6px;bottom:6px;pointer-events:none;z-index:10}
-.arrows line{stroke:var(--hint);stroke-width:.14;stroke-linecap:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+/* BOARD */
+.bw{position:relative;max-width:480px;margin:0 auto;width:100%}
+.bf{background:var(--s);border-radius:6px;padding:6px;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+.pb{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;font-size:.75rem;color:var(--tx)}
+.cap{display:flex;gap:1px;font-size:.95rem;line-height:1}
+.cap .w{color:#fafafa;text-shadow:0 0 1px #000}
+.cap .b{color:#1a1a1a;text-shadow:0 0 1px rgba(255,255,255,.4)}
+.board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);aspect-ratio:1;border-radius:2px;overflow:hidden;user-select:none;width:100%}
+.sq{display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;font-size:min(6.5vw,2rem);width:100%;height:100%;min-width:0;min-height:0;overflow:hidden}
+.sq.l{background:var(--lt)}
+.sq.d{background:var(--dk)}
+.sq.sel{box-shadow:inset 0 0 0 4px var(--hn)}
+.sq.lm{box-shadow:inset 0 0 0 3px rgba(232,184,75,.55)}
+.sq.hi{box-shadow:inset 0 0 0 3px rgba(129,182,76,.9);animation:pl 1.2s infinite}
+@keyframes pl{50%{box-shadow:inset 0 0 0 3px rgba(129,182,76,.3)}}
+.sq.leg::after{content:'';position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(0,0,0,.35)}
+.sq.leg.occ::after{width:78%;height:78%;background:transparent;border:3px solid rgba(0,0,0,.35)}
+.sq .cf{position:absolute;bottom:1px;right:2px;font-size:8px;font-weight:700;opacity:.6;pointer-events:none}
+.sq .cr{position:absolute;top:1px;left:2px;font-size:8px;font-weight:700;opacity:.6;pointer-events:none}
+.sq.l .cf,.sq.l .cr{color:var(--dk)}
+.sq.d .cf,.sq.d .cr{color:var(--lt)}
+.pc{line-height:1;pointer-events:none}
+.pc.w{color:#fff;text-shadow:0 0 2px #000,1px 1px 0 #000,-1px -1px 0 #000}
+.pc.b{color:#1a1a1a;text-shadow:0 0 2px rgba(255,255,255,.4)}
 
-/* LESSON DETAIL */
-.lesson-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.lesson-header button{background:transparent;border:1px solid var(--surface3);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:.8rem}
-.lesson-header button:hover{border-color:var(--accent)}
-#lesson-desc{font-size:.82rem;color:var(--muted);margin-bottom:12px;line-height:1.4}
-.game-layout{display:grid;grid-template-columns:1fr 190px;gap:14px;align-items:start}
-.side-col{display:flex;flex-direction:column;gap:10px}
-.eval-bar{height:180px;width:14px;background:var(--surface2);border-radius:3px;overflow:hidden;display:flex;flex-direction:column-reverse;position:relative;align-self:flex-start}
-.eval-fill{width:100%;background:var(--accent);transition:height .4s}
-.eval-label{position:absolute;top:2px;left:0;right:0;text-align:center;font-size:.6rem;font-weight:700;color:#161512;background:rgba(255,255,255,.7);padding:1px 0}
-.movelist{background:var(--surface);border-radius:8px;padding:8px;font-size:.75rem;font-family:monospace;max-height:200px;overflow-y:auto;flex:1}
-.movelist .row{display:grid;grid-template-columns:24px 1fr 1fr;gap:2px;padding:1px 3px;border-radius:3px}
-.movelist .row:hover{background:var(--surface2)}
-.movelist .num{color:var(--muted);font-weight:600}
-.movelist .mv{padding:0 3px;border-radius:3px}
-.movelist .mv.good{color:var(--good)}
-.movelist .mv.bad{color:var(--bad)}
-.coach-panel{background:var(--surface);border-radius:10px;padding:12px 14px;margin-top:12px;border:1px solid var(--surface3);display:flex;gap:10px;align-items:flex-start}
-.coach-avatar{font-size:1.5rem;line-height:1}
-.coach-body{flex:1}
-.coach-body h3{font-size:.72rem;color:var(--accent);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
-#coach-text{font-size:.85rem;line-height:1.5;color:var(--text);min-height:38px}
-#coach-text .move{font-weight:700;color:var(--hint);font-family:monospace;padding:1px 4px;background:rgba(232,184,75,.15);border-radius:3px}
-.feedback{padding:9px 12px;border-radius:8px;font-size:.83rem;line-height:1.4;margin-top:10px;background:var(--surface);border-left:4px solid var(--surface3);transition:.2s}
-.feedback.good{border-left-color:var(--good);background:rgba(129,182,76,.13)}
-.feedback.bad{border-left-color:var(--bad);background:rgba(224,105,90,.13)}
-.feedback.hint{border-left-color:var(--hint);background:rgba(232,184,75,.13)}
-.controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.controls button{flex:1;min-width:90px;background:var(--surface2);border:1px solid var(--surface3);color:var(--text);padding:9px;border-radius:8px;cursor:pointer;font-size:.78rem;font-weight:500}
-.controls button:hover{border-color:var(--accent)}
-.controls button.primary{background:var(--accent);color:#161512;border-color:var(--accent);font-weight:700}
-.controls button.primary:hover{background:var(--accent-hover)}
-.controls button:disabled{opacity:.4;cursor:not-allowed}
-.progress{text-align:center;font-size:.75rem;color:var(--muted);padding:8px}
+/* COACH */
+.coach{background:var(--s);border-radius:10px;padding:11px 13px;margin-top:10px;border:1px solid var(--s3);display:flex;gap:10px;align-items:flex-start}
+.coach-av{font-size:1.4rem;line-height:1}
+.coach-bd{flex:1}
+.coach-bd h3{font-size:.68rem;color:var(--ac);margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
+.coach-txt{font-size:.82rem;line-height:1.45;min-height:34px}
+.coach-txt .mv{font-weight:700;color:var(--hn);font-family:monospace;padding:1px 4px;background:rgba(232,184,75,.15);border-radius:3px}
+.fb{padding:8px 11px;border-radius:8px;font-size:.8rem;line-height:1.35;margin-top:8px;background:var(--s);border-left:3px solid var(--s3)}
+.fb.gd{border-left-color:var(--gd);background:rgba(129,182,76,.13)}
+.fb.bd{border-left-color:var(--bd);background:rgba(224,105,90,.13)}
+.fb.hi{border-left-color:var(--hn);background:rgba(232,184,75,.13)}
+.ctrl{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.ctrl button{flex:1;min-width:80px;background:var(--s2);border:1px solid var(--s3);color:var(--tx);padding:9px;border-radius:8px;cursor:pointer;font-size:.76rem;font-weight:500}
+.ctrl button.pri{background:var(--ac);color:#161512;border-color:var(--ac);font-weight:700}
+.ctrl button:disabled{opacity:.4}
+
+/* LAYOUT DETAIL */
+.game{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.game{grid-template-columns:1fr 170px}}
+.side{display:flex;gap:10px;flex-direction:row}
+@media(min-width:700px){.side{flex-direction:column}}
+.ev{height:10px;background:var(--s2);border-radius:2px;overflow:hidden;display:flex;flex:1;position:relative}
+@media(min-width:700px){.ev{width:14px;height:180px;flex-direction:column-reverse;flex:none;align-self:flex-start}}
+.ev-f{background:var(--ac);transition:height .3s,width .3s}
+@media(min-width:700px){.ev-f{width:100%;height:50%}}
+@media(max-width:699px){.ev-f{height:100%;width:50%}}
+.ml{background:var(--s);border-radius:8px;padding:7px;font-size:.7rem;font-family:monospace;max-height:140px;overflow-y:auto;flex:1}
+@media(min-width:700px){.ml{max-height:200px}}
+.ml .row{display:grid;grid-template-columns:22px 1fr 1fr;gap:2px;padding:1px 3px}
+.ml .num{color:var(--mu);font-weight:600}
+.ml .mv{padding:0 3px}
+
+/* BOT SELECTOR */
+.bot-grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:520px){.bot-grid{grid-template-columns:1fr 1fr}}
+.bot-card{background:var(--s);border:1px solid var(--s3);border-radius:10px;padding:12px;cursor:pointer;text-align:left;color:var(--tx);display:flex;gap:10px;align-items:center}
+.bot-card:active{transform:scale(.98)}
+.bot-card:hover{border-color:var(--ac)}
+.bot-av{font-size:1.8rem;line-height:1}
+.bot-info{flex:1}
+.bot-info strong{font-size:.88rem;display:block;margin-bottom:2px}
+.bot-info p{font-size:.7rem;color:var(--mu);line-height:1.3}
+.bot-elo{font-size:.68rem;background:var(--ac);color:#161512;padding:2px 6px;border-radius:4px;font-weight:700;margin-left:6px}
 
 /* TRAINER */
-.trainer-setup{max-width:500px;margin:0 auto;text-align:center}
-.trainer-setup h2{margin-bottom:16px}
-.trainer-setup button{display:block;width:100%;margin-bottom:10px;background:var(--surface);border:1px solid var(--surface3);color:var(--text);padding:14px;border-radius:10px;cursor:pointer;text-align:left;font-size:.9rem}
-.trainer-setup button:hover{border-color:var(--accent)}
-.trainer-setup button.primary{background:var(--accent);color:#161512;border-color:var(--accent);font-weight:700;text-align:center}
-.trainer-status{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.8rem;color:var(--muted)}
-.trainer-status .counter{background:var(--surface);padding:4px 10px;border-radius:12px;font-weight:600}
-.trainer-prompt{background:var(--surface);border-left:4px solid var(--accent);padding:10px 14px;border-radius:8px;margin-bottom:10px;font-size:.86rem;font-weight:600;color:var(--text)}
-.trainer-prompt .lesson-ref{font-size:.72rem;color:var(--muted);font-weight:400;margin-top:3px}
-
-/* PLAY */
-.play-setup{max-width:600px;margin:0 auto}
-.play-setup h2{margin-bottom:6px}
-.play-setup p{color:var(--muted);font-size:.83rem;margin-bottom:14px}
-.play-setup select{width:100%;padding:10px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--surface3);font-size:.85rem;margin-bottom:10px}
-.play-setup button{width:100%;background:var(--accent);color:#161512;border:none;padding:12px;border-radius:8px;font-weight:700;cursor:pointer;font-size:.85rem;margin-bottom:8px}
+.tsetup{max-width:520px;margin:0 auto}
+.tsetup h2{margin-bottom:5px}
+.tsetup p{color:var(--mu);font-size:.8rem;margin-bottom:14px}
+.tsetup button{display:block;width:100%;margin-bottom:8px;background:var(--s);border:1px solid var(--s3);color:var(--tx);padding:12px;border-radius:9px;cursor:pointer;text-align:left;font-size:.85rem}
+.tsetup button.pri{background:var(--ac);color:#161512;border-color:var(--ac);font-weight:700;text-align:center}
+.tsess .tstat{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:.78rem;color:var(--mu)}
+.tsess .tstat .cnt{background:var(--s);padding:3px 9px;border-radius:11px;font-weight:600}
+.tprompt{background:var(--s);border-left:3px solid var(--ac);padding:9px 12px;border-radius:8px;margin-bottom:9px;font-size:.83rem;font-weight:600}
+.tprompt .ref{font-size:.68rem;color:var(--mu);font-weight:400;margin-top:2px}
 
 /* STATS */
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
-.weak-move{display:flex;justify-content:space-between;padding:8px 12px;background:var(--surface);border-radius:8px;margin-bottom:6px;font-size:.82rem}
-.weak-move .mv{font-family:monospace;font-weight:700;color:var(--hint)}
-.weak-move .err{color:var(--bad);font-weight:600}
-
-footer{text-align:center;font-size:.65rem;color:#5a5855;padding:12px}
-#error-banner{background:var(--bad);color:#fff;padding:10px;text-align:center;font-size:.82rem;display:none}
-@media(max-width:640px){
-  .game-layout{grid-template-columns:1fr}
-  .side-col{flex-direction:row;order:2}
-  .eval-bar{height:10px;width:100%;flex-direction:row;order:1}
-  .eval-fill{height:100%;width:50%}
-  .movelist{max-height:110px}
-  .quick-actions{grid-template-columns:1fr}
-}
+.weak{display:flex;justify-content:space-between;padding:7px 11px;background:var(--s);border-radius:7px;margin-bottom:5px;font-size:.78rem}
+.weak .mv{font-family:monospace;font-weight:700;color:var(--hn)}
+.weak .er{color:var(--bd);font-weight:600}
 </style>
 </head>
 <body>
-<div id="error-banner">No se pudo cargar chess.js. Recarga la página.</div>
 
-<nav>
-  <button data-view="home" class="active">🏠 Inicio</button>
-  <button data-view="lessons">📚 Lecciones</button>
-  <button data-view="trainer">🎯 Entrenar</button>
-  <button data-view="play">♟ Jugar</button>
-  <button data-view="stats">📊 Progreso</button>
-</nav>
+<!-- SETUP SCREEN -->
+<div id="setup" class="setup">
+  <div class="setup-card">
+    <div class="setup-logo">♟</div>
+    <h1>Colle Coach</h1>
+    <p class="setup-tag">Preparando tu entrenador personal</p>
+    <div class="setup-prog"><div class="setup-bar" id="setup-bar"></div></div>
+    <div class="setup-pct" id="setup-pct">0%</div>
+    <div class="setup-status" id="setup-status">Iniciando...</div>
+    <ul class="setup-steps" id="setup-steps">
+      <li data-k="js"><span class="ck">○</span> Motor JavaScript base</li>
+      <li data-k="sf"><span class="ck">○</span> Stockfish 16 (opcional)</li>
+      <li data-k="ls"><span class="ck">○</span> 25 lecciones del sistema Colle</li>
+      <li data-k="bt"><span class="ck">○</span> 7 bots con personalidad</li>
+      <li data-k="sr"><span class="ck">○</span> Sistema de repetición espacial</li>
+    </ul>
+    <button id="setup-btn" class="setup-btn" disabled>Continuar →</button>
+  </div>
+</div>
 
-<main>
-  <!-- HOME -->
-  <section id="home" class="view active">
-    <div class="hero">
-      <h2>♟ Colle Coach</h2>
-      <p>Tu entrenador personal del sistema Colle. Aprende la apertura, enfréntate a todas las defensas negras y consolida con repetición espacial. <strong>Juega, falla, repite, domina.</strong></p>
-    </div>
-    <div class="dashboard" id="home-dashboard"></div>
-    <div class="quick-actions">
-      <button onclick="startQuickTrain()">🎯 Entrenar jugadas pendientes</button>
-      <button class="secondary" onclick="go('lessons')">📖 Ver lecciones</button>
-      <button class="secondary" onclick="go('play')">♟ Práctica libre</button>
-      <button class="secondary" onclick="go('stats')">📊 Ver progreso</button>
-    </div>
-    <div class="section-title">🕐 Próximos repasos</div>
-    <div id="home-due-list"></div>
-  </section>
+<!-- MAIN APP -->
+<div id="app" class="hidden">
+  <nav class="nav">
+    <button data-v="home" class="active">🏠 Inicio</button>
+    <button data-v="lessons">📚 Lecciones</button>
+    <button data-v="trainer">🎯 Entrenar</button>
+    <button data-v="play">♟ Jugar</button>
+    <button data-v="stats">📊 Progreso</button>
+  </nav>
+  <main>
+    <!-- HOME -->
+    <section id="v-home" class="view active">
+      <div class="hero">
+        <h2>♟ Colle Coach</h2>
+        <p>Tu entrenador del sistema Colle. Aprende las líneas, enfréntate a 7 bots con estilos distintos y consolida con repetición espacial. <strong>Juega, falla, repite, domina.</strong></p>
+      </div>
+      <div class="dash" id="home-dash"></div>
+      <div class="qa">
+        <button onclick="quickTrain()">🎯 Entrenar pendientes</button>
+        <button class="sec2" onclick="go('play')">♟ Jugar vs bot</button>
+        <button class="sec2" onclick="go('lessons')">📖 Lecciones</button>
+        <button class="sec2" onclick="go('stats')">📊 Progreso</button>
+      </div>
+      <div class="sec">🕐 Próximos repasos</div>
+      <div id="home-due"></div>
+    </section>
 
-  <!-- LESSONS -->
-  <section id="lessons" class="view">
-    <h2>📚 Curso Colle completo</h2>
-    <p style="color:var(--muted);font-size:.83rem;margin-bottom:14px">25 lecciones organizadas por tema y defensa. Toca una para aprenderla guiada paso a paso.</p>
-    <div id="lessons-list"></div>
-  </section>
+    <!-- LESSONS -->
+    <section id="v-lessons" class="view">
+      <h2>📚 25 lecciones</h2>
+      <p style="color:var(--mu);font-size:.8rem;margin-bottom:12px">Todas las defensas negras principales contra el sistema Colle.</p>
+      <div id="lessons-list"></div>
+    </section>
 
-  <!-- LESSON DETAIL -->
-  <section id="lesson-detail" class="view">
-    <div class="lesson-header">
-      <button onclick="go('lessons')">← Lecciones</button>
-      <h2 id="lesson-title"></h2>
-    </div>
-    <p id="lesson-desc"></p>
-    <div class="game-layout">
-      <div>
-        <div class="board-wrap">
-          <div class="board-frame">
-            <div class="player-bar top">
-              <span class="name">Negras</span>
-              <span class="captured" id="top-captured"></span>
-            </div>
-            <div style="position:relative">
-              <svg class="arrows" viewBox="0 0 8 8" preserveAspectRatio="none" id="arrows-lesson"></svg>
-              <div id="board-lesson" class="board"></div>
-            </div>
-            <div class="player-bar bottom">
-              <span class="name">Tú (Blancas)</span>
-              <span class="captured" id="bottom-captured"></span>
-            </div>
+    <!-- LESSON DETAIL -->
+    <section id="v-lesson" class="view">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <button onclick="go('lessons')" style="background:transparent;border:1px solid var(--s3);color:var(--tx);padding:5px 10px;border-radius:7px;cursor:pointer;font-size:.78rem">← Volver</button>
+        <h2 id="ld-title" style="font-size:1rem"></h2>
+      </div>
+      <p id="ld-desc" style="color:var(--mu);font-size:.78rem;margin-bottom:10px"></p>
+      <div class="game">
+        <div>
+          <div class="bw"><div class="bf">
+            <div class="pb"><span>Negras</span><span class="cap" id="ld-capT"></span></div>
+            <div class="board" id="ld-board"></div>
+            <div class="pb"><span>Tú (Blancas)</span><span class="cap" id="ld-capB"></span></div>
+          </div></div>
+          <div class="coach"><div class="coach-av">🎓</div><div class="coach-bd"><h3>Entrenador</h3><div class="coach-txt" id="ld-coach">Empieza la lección.</div></div></div>
+          <div class="fb" id="ld-fb"></div>
+          <div class="ctrl">
+            <button onclick="ldHint()">💡 Pista</button>
+            <button onclick="ldUndo()">↶ Deshacer</button>
+            <button onclick="ldReset()">↺ Reiniciar</button>
           </div>
+          <div style="text-align:center;font-size:.72rem;color:var(--mu);padding:6px" id="ld-prog"></div>
         </div>
-        <div class="coach-panel">
-          <div class="coach-avatar">🎓</div>
-          <div class="coach-body">
-            <h3>Entrenador Colle</h3>
-            <div id="coach-text-lesson">Empieza la lección. Juega la primera jugada del plan.</div>
-          </div>
+        <div class="side">
+          <div class="ev"><div class="ev-f" id="ld-ev" style="height:50%"></div></div>
+          <div class="ml" id="ld-ml"></div>
         </div>
-        <div id="feedback-lesson" class="feedback"></div>
-        <div class="controls">
-          <button onclick="lessonHint()">💡 Pista</button>
-          <button onclick="lessonUndo()">↶ Deshacer</button>
-          <button onclick="lessonReset()">↺ Reiniciar</button>
-          <button onclick="lessonAnalyze()" class="primary">🔍 Analizar</button>
-        </div>
-        <div id="progress-lesson" class="progress"></div>
       </div>
-      <div class="side-col">
-        <div class="eval-bar"><div class="eval-label" id="eval-label-lesson">0.0</div><div class="eval-fill" id="eval-fill-lesson" style="height:50%"></div></div>
-        <div class="movelist" id="movelist-lesson"></div>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- TRAINER -->
-  <section id="trainer" class="view">
-    <div id="trainer-setup" class="trainer-setup">
-      <h2>🎯 MoveTrainer</h2>
-      <p style="color:var(--muted);font-size:.83rem;margin-bottom:16px">Entrenamiento activo con repetición espacial. Si fallas una jugada, la repetirás hasta acertar. Las difíciles vuelven antes.</p>
-      <button class="primary" onclick="startQuickTrain()">⚡ Entrenar todo lo pendiente hoy</button>
-      <div class="section-title" style="justify-content:center">o elige una lección concreta</div>
-      <div id="trainer-lesson-list"></div>
-    </div>
-    <div id="trainer-session" style="display:none">
-      <div class="trainer-status">
-        <button onclick="exitTrainer()" style="background:transparent;border:1px solid var(--surface3);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:.8rem">← Salir</button>
-        <span class="counter" id="trainer-counter">0 / 0</span>
-        <span class="counter" id="trainer-score">✓ 0 · ✗ 0</span>
+    <!-- TRAINER -->
+    <section id="v-trainer" class="view">
+      <div id="tr-setup" class="tsetup">
+        <h2>🎯 MoveTrainer</h2>
+        <p>Entrenamiento activo con SRS. Si fallas, repites. Las difíciles vuelven antes.</p>
+        <button class="pri" onclick="quickTrain()">⚡ Entrenar todo lo pendiente hoy</button>
+        <div class="sec">o elige una lección</div>
+        <div id="tr-list"></div>
       </div>
-      <div class="trainer-prompt" id="trainer-prompt">Encuentra la mejor jugada.</div>
-      <div class="board-wrap">
-        <div class="board-frame">
-          <div class="player-bar top"><span class="name">Negras</span><span class="captured" id="top-cap-trainer"></span></div>
-          <div style="position:relative">
-            <svg class="arrows" viewBox="0 0 8 8" preserveAspectRatio="none" id="arrows-trainer"></svg>
-            <div id="board-trainer" class="board"></div>
-          </div>
-          <div class="player-bar bottom"><span class="name">Tú (Blancas)</span><span class="captured" id="bottom-cap-trainer"></span></div>
+      <div id="tr-sess" class="tsess hidden">
+        <div class="tstat">
+          <button onclick="exitTrainer()" style="background:transparent;border:1px solid var(--s3);color:var(--tx);padding:5px 10px;border-radius:7px;cursor:pointer;font-size:.76rem">← Salir</button>
+          <span class="cnt" id="tr-cnt">0/0</span>
+          <span class="cnt" id="tr-score">✓ 0 · ✗ 0</span>
+        </div>
+        <div class="tprompt" id="tr-prompt">Encuentra la mejor jugada.</div>
+        <div class="bw"><div class="bf">
+          <div class="pb"><span>Negras</span><span class="cap" id="tr-capT"></span></div>
+          <div class="board" id="tr-board"></div>
+          <div class="pb"><span>Tú (Blancas)</span><span class="cap" id="tr-capB"></span></div>
+        </div></div>
+        <div class="coach"><div class="coach-av">🎓</div><div class="coach-bd"><h3>Entrenador</h3><div class="coach-txt" id="tr-coach">Encuentra la jugada.</div></div></div>
+        <div class="fb" id="tr-fb"></div>
+        <div class="ctrl">
+          <button onclick="trHint()">💡 Pista</button>
+          <button onclick="trSkip()">⏭ Saltar</button>
         </div>
       </div>
-      <div class="coach-panel">
-        <div class="coach-avatar">🎓</div>
-        <div class="coach-body">
-          <h3>Entrenador</h3>
-          <div id="coach-text-trainer">Encuentra la jugada correcta.</div>
-        </div>
-      </div>
-      <div id="feedback-trainer" class="feedback"></div>
-      <div class="controls">
-        <button onclick="trainerHint()">💡 Pista</button>
-        <button onclick="trainerSkip()">⏭ Saltar</button>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- PLAY -->
-  <section id="play" class="view">
-    <div id="play-setup" class="play-setup">
-      <h2>♟ Práctica libre contra Stockfish</h2>
-      <p>Elige una defensa y juega como blancas. El coach analizará cada jugada tuya y te avisará si pierdes ventaja. Ideal para aplicar lo aprendido.</p>
-      <select id="play-defense">
-        <option value="">Posición inicial estándar</option>
-      </select>
-      <button onclick="startFreePlay()">▶ Empezar partida</button>
-      <p style="font-size:.75rem;margin-top:10px;color:var(--muted)">Nivel del motor: intermedio (profundidad 10)</p>
-    </div>
-    <div id="play-session" style="display:none">
-      <div class="trainer-status">
-        <button onclick="exitPlay()" style="background:transparent;border:1px solid var(--surface3);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:.8rem">← Salir</button>
-        <span class="counter" id="play-status">Tu turno</span>
-        <span class="counter" id="play-eval">0.0</span>
+    <!-- PLAY VS BOTS -->
+    <section id="v-play" class="view">
+      <div id="pl-select">
+        <h2>♟ Jugar contra un bot</h2>
+        <p style="color:var(--mu);font-size:.8rem;margin-bottom:12px">Elige un rival. Cada uno tiene personalidad, estilo y nivel distintos. El coach te analizará cada jugada.</p>
+        <div class="bot-grid" id="pl-bots"></div>
       </div>
-      <div class="board-wrap">
-        <div class="board-frame">
-          <div class="player-bar top"><span class="name">Stockfish</span><span class="captured" id="top-cap-play"></span></div>
-          <div style="position:relative">
-            <svg class="arrows" viewBox="0 0 8 8" preserveAspectRatio="none" id="arrows-play"></svg>
-            <div id="board-play" class="board"></div>
-          </div>
-          <div class="player-bar bottom"><span class="name">Tú (Blancas)</span><span class="captured" id="bottom-cap-play"></span></div>
+      <div id="pl-game" class="hidden">
+        <div class="tstat">
+          <button onclick="exitPlay()" style="background:transparent;border:1px solid var(--s3);color:var(--tx);padding:5px 10px;border-radius:7px;cursor:pointer;font-size:.76rem">← Salir</button>
+          <span class="cnt" id="pl-status">Tu turno</span>
+          <span class="cnt" id="pl-eval">0.0</span>
+        </div>
+        <div class="tprompt" id="pl-botinfo"></div>
+        <div class="bw"><div class="bf">
+          <div class="pb"><span id="pl-botname">Bot</span><span class="cap" id="pl-capT"></span></div>
+          <div class="board" id="pl-board"></div>
+          <div class="pb"><span>Tú (Blancas)</span><span class="cap" id="pl-capB"></span></div>
+        </div></div>
+        <div class="coach"><div class="coach-av">🎓</div><div class="coach-bd"><h3>Entrenador en directo</h3><div class="coach-txt" id="pl-coach">Juega tu primera jugada.</div></div></div>
+        <div class="fb" id="pl-fb"></div>
+        <div class="ctrl">
+          <button onclick="plHint()">💡 Sugerencia</button>
+          <button onclick="plUndo()">↶ Deshacer</button>
+          <button onclick="plNew()">↺ Nueva</button>
         </div>
       </div>
-      <div class="coach-panel">
-        <div class="coach-avatar">🎓</div>
-        <div class="coach-body">
-          <h3>Entrenador en directo</h3>
-          <div id="coach-text-play">Juega tu primera jugada. Te diré si es buena o si pierdes ventaja.</div>
-        </div>
-      </div>
-      <div id="feedback-play" class="feedback"></div>
-      <div class="controls">
-        <button onclick="playHint()">💡 Sugerencia Colle</button>
-        <button onclick="playUndo()">↶ Deshacer</button>
-        <button onclick="exitPlay()">↺ Nueva partida</button>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- STATS -->
-  <section id="stats" class="view">
-    <h2>📊 Tu progreso</h2>
-    <div class="stats-grid" id="stats-grid"></div>
-    <div class="section-title">🎯 Jugadas más difíciles</div>
-    <div id="weak-moves"></div>
-    <div class="section-title">📅 Actividad reciente</div>
-    <div id="recent-activity"></div>
-  </section>
-</main>
-
-<footer>Stockfish.js · SM-2 · Progreso local · Instalable como PWA</footer>
+    <!-- STATS -->
+    <section id="v-stats" class="view">
+      <h2>📊 Tu progreso</h2>
+      <div class="dash" id="stats-dash"></div>
+      <div class="sec">🎯 Jugadas más difíciles</div>
+      <div id="stats-weak"></div>
+    </section>
+  </main>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.min.js"></script>
 <script>
-if(typeof Chess==='undefined'){document.getElementById('error-banner').style.display='block'}
-</script>
-<script>
-/* ========================================================
-   DATOS: 25 LECCIONES DEL SISTEMA COLLE
-   Formato: [color, san, comment, wrongMovesObj?, hintsArr?]
-   ======================================================== */
+/* ================================================================
+   LECCIONES (25) - formato compacto
+   [san, comentario, wrongMovesObj?]
+   ================================================================ */
 const LESSONS=[
-{id:'fund1',t:'1. Estructura básica del Colle',d:'El triángulo d4-e3-c3 y el desarrollo armónico. La base de todo.',tags:['fund'],lv:1,steps:[
-['w','d4','d4 controla el centro y abre el alfil de casillas oscuras.'],
-['b','d5',''],
-['w','Nf3','Nf3 desarrolla el caballo hacia el centro y prepara el enroque.'],
-['b','Nf6',''],
-['w','e3','e3 sostiene d4 y libera el alfil de casillas claras. Es la jugada que define el Colle.',{e4:'e4 aquí es prematuro: pierde el control de d4 y permite ...dxe4.'}],
-['b','e6',''],
-['w','Bd3','Bd3 apunta a h7 y apoya una futura e4.'],
-['b','c5',''],
-['w','c3','c3 completa el triángulo d4-e3-c3. Es la estructura característica.'],
-['b','Nc6',''],
-['w','Nbd2','Nbd2 apoya e4 sin obstruir el peón c.'],
-['b','Bd6',''],
-['w','O-O','Enroque: seguridad del rey y conexión de torres.'],
-['b','O-O',''],
-['w','e4','e4: la ruptura temática. Libera el juego y ataca el centro negro.']]},
-
-{id:'fund2',t:'2. La ruptura e4 (tema central)',d:'La jugada clave del Colle. Aprende cuándo y cómo ejecutarla.',tags:['fund'],lv:2,steps:[
-['w','d4','d4 controla el centro.'],['b','d5',''],
-['w','Nf3','Nf3 desarrolla.'],['b','Nf6',''],
-['w','e3','e3 sostiene d4.'],['b','e6',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','c5',''],
-['w','c3','c3 forma la pirámide.'],['b','Nc6',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','Bd6',''],
-['w','O-O','Enroque.'],['b','O-O',''],
-['w','e4','¡La ruptura temática! e4 libera el alfil de casillas claras y ataca el centro.',{dxc5:'dxc5 cede el centro y permite ...dxc5 con juego cómodo para las negras.'}],
-['b','dxe4',''],
-['w','Nxe4','Nxe4: recaptura natural con el caballo de d2. Mantienes la estructura y atacas el centro.'],
-['b','Nxe4',''],
-['w','Bxe4','Bxe4: recaptura con el alfil, apuntando directamente a h7.']]},
-
-{id:'kolt',t:'3. Colle-Koltanowski (línea principal)',d:'La línea clásica completa: e4, recaptura y presión en el flanco de rey.',tags:['fund','koltanowski'],lv:2,steps:[
-['w','d4','d4 controla el centro.'],['b','d5',''],
-['w','Nf3','Nf3 desarrolla.'],['b','Nf6',''],
-['w','e3','e3 sostiene d4.'],['b','e6',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','c5',''],
-['w','c3','c3 forma la pirámide.'],['b','Nc6',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','Bd6',''],
-['w','O-O','Enroque.'],['b','O-O',''],
-['w','e4','e4: ruptura temática.'],['b','dxe4',''],
-['w','Nxe4','Nxe4: recaptura con el caballo de d2.'],['b','Nxe4',''],
-['w','Bxe4','Bxe4: recaptura con el alfil, apuntando a h7.']]},
-
-{id:'zuk',t:'4. Colle-Zukertort (b3 + Bb2)',d:'Sistema con b3 y Bb2 para presionar e5 desde la gran diagonal.',tags:['fund','zukertort'],lv:2,steps:[
-['w','d4','d4 controla el centro.'],['b','Nf6',''],
-['w','Nf3','Nf3 desarrolla.'],['b','e6',''],
-['w','e3','e3 sostiene d4.'],['b','b6',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','Bb7',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','c5',''],
-['w','c3','c3 forma la pirámide.'],['b','Be7',''],
-['w','O-O','Enroque.'],['b','O-O',''],
-['w','b3','b3: prepara Bb2, el alfil de casillas oscuras que presiona e5 desde lejos.',{e4:'e4 aquí permite ...cxd4 y las negras igualan con ...dxe4. b3 es más flexible.'}],
-['b','d5',''],
-['w','Bb2','Bb2: alfil en la gran diagonal, presionando e5. El plan es Re1 + e4.']]},
-
-{id:'kingside',t:'5. Ataque en el flanco de rey',d:'Plan agresivo: Qc2, Re1, Ng5 para lanzar el ataque contra el rey negro.',tags:['fund','attack'],lv:3,steps:[
-['w','d4','d4 controla el centro.'],['b','d5',''],
-['w','Nf3','Nf3 desarrolla.'],['b','Nf6',''],
-['w','e3','e3 sostiene d4.'],['b','e6',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','c5',''],
-['w','c3','c3 forma la pirámide.'],['b','Nc6',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','Bd6',''],
-['w','O-O','Enroque.'],['b','O-O',''],
-['w','e4','e4: ruptura temática.'],['b','dxe4',''],
-['w','Nxe4','Nxe4: recaptura con el caballo.'],['b','Nxe4',''],
-['w','Bxe4','Bxe4: recaptura con el alfil.'],['b','Qc7',''],
-['w','Qc2','Qc2: la dama se activa y prepara el ataque en el flanco de rey.'],['b','h6',''],
-['w','Re1','Re1: torre centralizada, apoyando e5.'],['b','Bd6',''],
-['w','Ng5','Ng5: amenaza Qh7#. El ataque es muy peligroso.']]},
-
-{id:'qgd',t:'6. vs QGD clásica (d5/e6/c5)',d:'La defensa clásica. El plan es e4 temático como siempre.',tags:['defense','classic'],lv:2,steps:[
-['w','d4','d4 controla el centro.'],['b','d5',''],
-['w','Nf3','Nf3 desarrolla.'],['b','Nf6',''],
-['w','e3','e3 sostiene d4.'],['b','e6',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','c5',''],
-['w','c3','c3 forma la pirámide.'],['b','Nc6',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','Bd6',''],
-['w','O-O','Enroque.'],['b','O-O',''],
-['w','e4','e4: ruptura temática, igual que siempre.']]},
-
-{id:'f5',t:'7. vs ...f5 temprana (holandesa)',d:'Las negras bloquean e4 con ...f5. Plan alternativo con b3 y Bb2.',tags:['defense','dutch'],lv:3,steps:[
-['w','d4','d4 controla el centro.'],['b','d5',''],
-['w','Nf3','Nf3 desarrolla.'],['b','Nf6',''],
-['w','e3','e3 sostiene d4.'],['b','e6',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','Bd6',''],
-['w','c3','c3 forma la pirámide.'],['b','O-O',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','f5',''],
-['w','O-O','Enroque. Las negras han debilitado su estructura con ...f5.'],['b','c5',''],
-['w','b3','b3: prepara Bb2 para presionar e5 y frenar el ...f4.'],
-['b','Qe8',''],
-['w','Bb2','Bb2: alfil en la gran diagonal. El plan es Re1 + c4 para abrir el centro.'],['b','Nc6',''],
-['w','c4','c4: ataca d5 y abre el centro. Las negras tienen problemas con e6.']]},
-
-{id:'g6',t:'8. vs ...g6 (fianchetto de rey)',d:'Las negras fianchetan el alfil de rey. El plan es e4 rápido.',tags:['defense','modern'],lv:3,steps:[
-['w','d4','d4 controla el centro.'],['b','Nf6',''],
-['w','Nf3','Nf3 desarrolla.'],['b','g6',''],
-['w','e3','e3 sostiene d4.'],['b','Bg7',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','O-O',''],
-['w','c3','c3 forma la pirámide.'],['b','d6',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','Nbd7',''],
-['w','O-O','Enroque.'],['b','c5',''],
-['w','e4','e4: ruptura temática. El alfil de g7 queda pasivo y sin objetivo.'],
-['b','cxd4',''],
-['w','cxd4','cxd4: recaptura con el peón c, manteniendo el centro.'],['b','dxe4',''],
-['w','Nxe4','Nxe4: recaptura con el caballo, y las blancas tienen más espacio.']]},
-
-{id:'b6',t:'9. vs ...b6 (Queen\'s Indian)',d:'Las negras fianchetan el alfil de dama. Transpón con b3 y Bb2.',tags:['defense','indian'],lv:3,steps:[
-['w','d4','d4 controla el centro.'],['b','Nf6',''],
-['w','Nf3','Nf3 desarrolla.'],['b','b6',''],
-['w','e3','e3 sostiene d4.'],['b','Bb7',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','e6',''],
-['w','c3','c3 forma la pirámide.'],['b','Be7',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','O-O',''],
-['w','O-O','Enroque.'],['b','d5',''],
-['w','e4','e4: ruptura temática con ventaja de espacio.']]},
-
-{id:'bf5',t:'10. vs ...Bf5 (Baltic)',d:'Las negras atacan tu alfil de d3. Responde con c3 y Qxd3.',tags:['defense'],lv:3,steps:[
-['w','d4','d4 controla el centro.'],['b','d5',''],
-['w','Nf3','Nf3 desarrolla.'],['b','Nf6',''],
-['w','e3','e3 sostiene d4.'],['b','Bf5',''],
-['w','Bd3','Bd3 acepta el desafío del alfil negro.'],['b','e6',''],
-['w','c3','c3 forma la pirámide.'],['b','Bxd3',''],
-['w','Qxd3','Qxd3: recaptura con la dama, manteniendo el control del centro.'],['b','Nbd7',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','Bd6',''],
-['w','O-O','Enroque.'],['b','O-O',''],
-['w','e4','e4: ruptura temática, igual que siempre.']]},
-
-{id:'bg4',t:'11. vs ...Bg4 (clavada)',d:'Las negras clavan tu caballo de f3. Rompe con h3 o desarrolla el alfil a e2.',tags:['defense'],lv:3,steps:[
-['w','d4','d4 controla el centro.'],['b','d5',''],
-['w','Nf3','Nf3 desarrolla.'],['b','Nf6',''],
-['w','e3','e3 sostiene d4.'],['b','Bg4',''],
-['w','h3','h3: rompe la clavada y expulsa el alfil inmediatamente.',{Be2:'Be2 también es posible, pero h3 es más enérgico.'}],
-['b','Bh5',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','e6',''],
-['w','c3','c3 forma la pirámide.'],['b','Bd6',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','O-O',''],
-['w','O-O','Enroque.'],['b','Nbd7',''],
-['w','e4','e4: ruptura temática.']]},
-
-{id:'c6',t:'12. vs ...c6 (defensa eslava)',d:'Estructura sólida. El plan es e4, con calma.',tags:['defense','slav'],lv:3,steps:[
-['w','d4','d4 controla el centro.'],['b','d5',''],
-['w','Nf3','Nf3 desarrolla.'],['b','Nf6',''],
-['w','e3','e3 sostiene d4.'],['b','c6',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','Bf5',''],
-['w','c3','c3 forma la pirámide.'],['b','e6',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','Bd6',''],
-['w','O-O','Enroque.'],['b','O-O',''],
-['w','e4','e4: ruptura temática, aprovechando que el caballo de f6 no tiene buen bloqueo.']]},
-
-{id:'qb6',t:'13. vs ...Qb6 (presión a d4)',d:'Las negras presionan d4. Defiende con c3 y fuerza el cambio de damas.',tags:['defense'],lv:4,steps:[
-['w','d4','d4 controla el centro.'],['b','d5',''],
-['w','Nf3','Nf3 desarrolla.'],['b','Nf6',''],
-['w','e3','e3 sostiene d4.'],['b','e6',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','c5',''],
-['w','c3','c3 forma la pirámide.'],['b','Qb6',''],
-['w','Qb3','Qb3: fuerza el cambio de damas, aliviando la presión sobre d4.'],['b','cxd4',''],
-['w','exd4','exd4: recaptura con el peón, manteniendo el centro.'],['b','Qxb3',''],
-['w','axb3','axb3: recaptura con el peón a, abriendo la columna a.'],['b','Nc6',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','Bd6',''],
-['w','O-O','Enroque.'],['b','O-O',''],
-['w','e4','e4: ruptura temática.']]},
-
-{id:'c5early',t:'14. vs ...c5 temprana (Benoni)',d:'Las negras evitan la estructura clásica con ...c5 sin ...d5.',tags:['defense','benoni'],lv:3,steps:[
-['w','d4','d4 controla el centro.'],['b','Nf6',''],
-['w','Nf3','Nf3 desarrolla.'],['b','c5',''],
-['w','e3','e3 sostiene d4 y prepara Bd3.'],['b','e6',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','d5',''],
-['w','c3','c3 forma la pirámide.'],['b','Nc6',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','Bd6',''],
-['w','O-O','Enroque.'],['b','O-O',''],
-['w','e4','e4: ruptura temática.']]},
-
-{id:'orthodox',t:'15. vs QGD ortodoxa',d:'Defensa sólida con ...Be7 y ...Nbd7. El plan es e4 igual.',tags:['defense','solid'],lv:3,steps:[
-['w','d4','d4 controla el centro.'],['b','d5',''],
-['w','Nf3','Nf3 desarrolla.'],['b','Nf6',''],
-['w','e3','e3 sostiene d4.'],['b','e6',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','Be7',''],
-['w','c3','c3 forma la pirámide.'],['b','O-O',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','Nbd7',''],
-['w','O-O','Enroque.'],['b','c5',''],
-['w','e4','e4: ruptura temática.']]},
-
-{id:'cambridge',t:'16. vs Cambridge Springs',d:'...Qa5 presiona d2 y c3. Responde con Qc2 para mantener la calma.',tags:['defense'],lv:4,steps:[
-['w','d4','d4 controla el centro.'],['b','d5',''],
-['w','Nf3','Nf3 desarrolla.'],['b','Nf6',''],
-['w','e3','e3 sostiene d4.'],['b','e6',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','c5',''],
-['w','c3','c3 forma la pirámide.'],['b','Nc6',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','Qa5',''],
-['w','Qc2','Qc2: defiende el caballo de d2 y prepara el enroque.'],['b','cxd4',''],
-['w','cxd4','cxd4: recaptura con el peón c.'],['b','Bd6',''],
-['w','O-O','Enroque.'],['b','O-O',''],
-['w','e4','e4: ruptura temática.']]},
-
-{id:'ragozin',t:'17. vs Ragozin',d:'...Bb4+ presiona el centro. Responde con Bd2 y mantén la estructura.',tags:['defense'],lv:4,steps:[
-['w','d4','d4 controla el centro.'],['b','d5',''],
-['w','Nf3','Nf3 desarrolla.'],['b','Nf6',''],
-['w','e3','e3 sostiene d4.'],['b','e6',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','Bb4+',''],
-['w','Bd2','Bd2: bloquea el jaque y prepara el enroque.'],['b','Bd6',''],
-['w','c3','c3 forma la pirámide.'],['b','O-O',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','c5',''],
-['w','O-O','Enroque.'],['b','Nc6',''],
-['w','e4','e4: ruptura temática.']]},
-
-{id:'ne4',t:'18. vs ...Ne4 (caballo centralizado)',d:'Las negras plantan un caballo en e4. Cámbialo con Nxe4.',tags:['defense'],lv:4,steps:[
-['w','d4','d4 controla el centro.'],['b','Nf6',''],
-['w','Nf3','Nf3 desarrolla.'],['b','e6',''],
-['w','e3','e3 sostiene d4.'],['b','Ne4',''],
-['w','Bd3','Bd3: apunta a h7 y presiona e4.'],['b','d5',''],
-['w','Nbd2','Nbd2: apoya e4 y ataca el caballo negro.'],['b','f5',''],
-['w','O-O','Enroque.'],['b','Bd6',''],
-['w','c3','c3 forma la pirámide.'],['b','O-O',''],
-['w','Nxe4','Nxe4: cambia el caballo centralizado y elimina su bloqueo.'],['b','dxe4',''],
-['w','Bxe4','Bxe4: recaptura, eliminando el peón central negro.'],['b','Qe7',''],
-['w','b3','b3: prepara Bb2 para presionar e5.']]},
-
-{id:'albin',t:'19. vs Gambito Albin (1...e5)',d:'1...e5!? es un contragambito. Acepta con dxe5 y juega sólido.',tags:['defense','gambit'],lv:3,steps:[
-['w','d4','d4 controla el centro.'],['b','d5',''],
-['w','c3','Ante 1...e5, mejor jugar c3 directamente o aceptar.'],['b','e5',''],
-['w','dxe5','dxe5: acepta el gambito, manteniendo la estructura.'],['b','d4',''],
-['w','Nf3','Nf3 desarrolla y controla e5.'],['b','Nc6',''],
-['w','Nbd2','Nbd2 apoya e5 y prepara el desarrollo.'],['b','Bg4',''],
-['w','e3','e3: ataca d4 y libera el alfil.'],['b','Qd7',''],
-['w','exd4','exd4: recaptura con el peón, manteniendo ventaja.'],['b','Nxd4',''],
-['w','Nxd4','Nxd4: cambia el caballo activo negro.'],['b','Qxd4',''],
-['w','Qb3','Qb3: ataca la dama y prepara el desarrollo con ventaja.']]},
-
-{id:'chigorin',t:'20. vs Chigorin (1...Nc6)',d:'Las negras desarrollan el caballo a c6. Responde con d5 o e3.',tags:['defense'],lv:4,steps:[
-['w','d4','d4 controla el centro.'],['b','Nc6',''],
-['w','Nf3','Nf3 desarrolla.'],['b','d5',''],
-['w','e3','e3 sostiene d4.'],['b','Bg4',''],
-['w','Bb5','Bb5: aprovecha la posición del caballo en c6.'],['b','e6',''],
-['w','h3','h3: expulsa el alfil negro.'],['b','Bh5',''],
-['w','O-O','Enroque.'],['b','Bd6',''],
-['w','c4','c4: ataca d5 y abre el centro.'],['b','Nge7',''],
-['w','Nc3','Nc3: desarrolla el caballo con presión sobre d5.'],['b','O-O',''],
-['w','cxd5','cxd5: cambia en el centro, eliminando la tensión.'],['b','exd5',''],
-['w','Ne2','Ne2: caballo activo hacia f4 o g3.']]},
-
-{id:'nimzo',t:'21. vs Nimzo-India',d:'1...Nf6 2...e6 3...Bb4. Defiende el centro con Bd2 y prepara el plan Colle.',tags:['defense','indian'],lv:5,steps:[
-['w','d4','d4 controla el centro.'],['b','Nf6',''],
-['w','Nf3','Nf3 desarrolla.'],['b','e6',''],
-['w','e3','e3 sostiene d4.'],['b','Bb4+',''],
-['w','Bd2','Bd2: bloquea el jaque y prepara el desarrollo.'],['b','Bxd2+',''],
-['w','Qxd2','Qxd2: recaptura con la dama, manteniendo el control.'],['b','O-O',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','d5',''],
-['w','c3','c3 forma la pirámide.'],['b','c5',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','Nc6',''],
-['w','O-O','Enroque.'],['b','Qe7',''],
-['w','e4','e4: ruptura temática.']]},
-
-{id:'kid',t:'22. vs India de Rey',d:'1...Nf6 2...g6 3...Bg7 4...O-O 5...d6. El plan es e4 y atacar el centro.',tags:['defense','indian'],lv:5,steps:[
-['w','d4','d4 controla el centro.'],['b','Nf6',''],
-['w','Nf3','Nf3 desarrolla.'],['b','g6',''],
-['w','e3','e3 sostiene d4.'],['b','Bg7',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','O-O',''],
-['w','c3','c3 forma la pirámide.'],['b','d6',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','Nbd7',''],
-['w','O-O','Enroque.'],['b','e5',''],
-['w','e4','e4: ruptura temática. Las negras tienen problemas con d5.']]},
-
-{id:'bh7',t:'23. Sacrificio Bxh7+ (tema clásico)',d:'El sacrificio temático del Colle que todo jugador debe conocer.',tags:['tactic'],lv:4,steps:[
-['w','d4','d4 controla el centro.'],['b','d5',''],
-['w','Nf3','Nf3 desarrolla.'],['b','Nf6',''],
-['w','e3','e3 sostiene d4.'],['b','e6',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','c5',''],
-['w','c3','c3 forma la pirámide.'],['b','Nc6',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','Bd6',''],
-['w','O-O','Enroque.'],['b','O-O',''],
-['w','e4','e4: ruptura temática.'],['b','cxd4',''],
-['w','cxd4','cxd4: recaptura manteniendo la estructura.'],['b','dxe4',''],
-['w','Nxe4','Nxe4: recaptura con el caballo.'],['b','Nxe4',''],
-['w','Bxe4','Bxe4: recaptura con el alfil. El caballo de f6 ya no defiende h7.'],['b','Qc7',''],
-['w','Bxh7+','Bxh7+!: sacrificio temático. El rey negro queda expuesto.'],['b','Kxh7',''],
-['w','Ng5+','Ng5+: doble check. El rey debe moverse.'],['b','Kg8',''],
-['w','Qh5','Qh5: amenaza Qh7#.'],['b','f5',''],
-['w','Qh7#','Qh7#: ¡mate! El caballo en g5 protege la dama.']]},
-
-{id:'h6sac',t:'24. Sacrificio en h6 (variante)',d:'Cuando el rey negro está en g8 y no hay defensor en h7, sacrifica en h6.',tags:['tactic'],lv:5,steps:[
-['w','d4','d4 controla el centro.'],['b','d5',''],
-['w','Nf3','Nf3 desarrolla.'],['b','Nf6',''],
-['w','e3','e3 sostiene d4.'],['b','e6',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','c5',''],
-['w','c3','c3 forma la pirámide.'],['b','Nc6',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','Bd6',''],
-['w','O-O','Enroque.'],['b','O-O',''],
-['w','e4','e4: ruptura temática.'],['b','dxe4',''],
-['w','Nxe4','Nxe4: recaptura.'],['b','Nxe4',''],
-['w','Bxe4','Bxe4: recaptura con el alfil.'],['b','Qc7',''],
-['w','Bxh7+','Bxh7+!: sacrificio temático.'],['b','Kxh7',''],
-['w','Ng5+','Ng5+: doble check.'],['b','Kg8',''],
-['w','Qh5','Qh5: amenaza mate en h7.'],['b','Re8',''],
-['w','Qh7+','Qh7+: sigue el ataque.'],['b','Kf8',''],
-['w','Qh8+','Qh8+: el rey huye.'],['b','Ke7',''],
-['w','Qxg7','Qxg7: captura y amenaza con más. La posición es ganadora.']]},
-
-{id:'anticolle',t:'25. Anti-Colle (evitar el plan e4)',d:'Cuando las negras bloquean e4 con ...Nbd7 y ...Ne8, cambia el plan a c4.',tags:['anti'],lv:5,steps:[
-['w','d4','d4 controla el centro.'],['b','Nf6',''],
-['w','Nf3','Nf3 desarrolla.'],['b','e6',''],
-['w','e3','e3 sostiene d4.'],['b','d5',''],
-['w','Bd3','Bd3 apunta a h7.'],['b','c5',''],
-['w','c3','c3 forma la pirámide.'],['b','Nc6',''],
-['w','Nbd2','Nbd2 apoya e4.'],['b','Bd6',''],
-['w','O-O','Enroque.'],['b','O-O',''],
-['w','b3','b3: si las negras bloquean con ...Ne8, cambia a c4.'],['b','Ne8',''],
-['w','Bb2','Bb2: alfil en la gran diagonal, presionando e5.'],['b','f5',''],
-['w','c4','c4!: cambio de plan. Abre el centro y ataca d5.'],['b','Nf6',''],
-['w','Ne5','Ne5: caballo dominante en el centro con ventaja.']]}
-];
-
-/* ========================================================
-   ESTADO Y PERSISTENCIA
-   ======================================================== */
-const LS_KEY='colle-coach-v5';
-const PIECES={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
-
-let state=loadState();
-function loadState(){
-  try{
-    const s=JSON.parse(localStorage.getItem(LS_KEY)||'{}');
-    return {
-      cards:s.cards||{},   // {cardKey:{ef,iv,rep,next,lq}}
-      stats:s.stats||{totalAttempts:0,correctAttempts:0,streak:0,lastReviewDate:null,lastReviewTs:0,history:[]},
-      weakMoves:s.weakMoves||{}  // {lessonId_stepIdx:count}
-    };
-  }catch(e){return{cards:{},stats:{totalAttempts:0,correctAttempts:0,streak:0,lastReviewDate:null,lastReviewTs:0,history:[]},weakMoves:{}}}
-}
-function saveState(){localStorage.setItem(LS_KEY,JSON.stringify(state))}
-
-function cardKey(lessonId,stepIdx){return lessonId+'_'+stepIdx}
-function getCard(lessonId,stepIdx){
-  const k=cardKey(lessonId,stepIdx);
-  return state.cards[k]||{ef:2.5,iv:0,rep:0,next:0,lq:null};
-}
-function setCard(lessonId,stepIdx,c){state.cards[cardKey(lessonId,stepIdx)]=c;saveState()}
-function isCardDue(lessonId,stepIdx){
-  const c=getCard(lessonId,stepIdx);
-  return c.next<=Date.now();
-}
-
-function updateCardSRS(lessonId,stepIdx,quality){
-  const c=getCard(lessonId,stepIdx);
-  if(quality<3){c.rep=0;c.iv=1}
-  else{
-    if(c.rep===0)c.iv=1;
-    else if(c.rep===1)c.iv=6;
-    else c.iv=Math.round(c.iv*c.ef*(quality===5?1.1:1));
-    c.rep++;
-  }
-  c.ef=Math.max(1.3,c.ef+(0.1-(5-quality)*(0.08+(5-quality)*0.02)));
-  c.next=Date.now()+c.iv*86400000;
-  c.lq=quality;
-  setCard(lessonId,stepIdx,c);
-  state.stats.totalAttempts++;
-  if(quality>=3)state.stats.correctAttempts++;
-  // Streak
-  const today=new Date().toISOString().slice(0,10);
-  if(state.stats.lastReviewDate!==today){
-    const yest=new Date(Date.now()-86400000).toISOString().slice(0,10);
-    if(state.stats.lastReviewDate===yest)state.stats.streak++;
-    else state.stats.streak=1;
-    state.stats.lastReviewDate=today;
-  }
-  state.stats.lastReviewTs=Date.now();
-  saveState();
-}
-
-function lessonDueCount(lesson){
-  let n=0;
-  lesson.steps.forEach((s,i)=>{if(s[0]==='w'&&isCardDue(lesson.id,i))n++});
-  return n;
-}
-function totalDueCount(){
-  let n=0;
-  LESSONS.forEach(l=>{n+=lessonDueCount(l)});
-  return n;
-}
-
-/* ========================================================
-   MOTOR STOCKFISH
-   ======================================================== */
-let engineWorker=null,engineReady=false;
-function initEngine(){
-  if(engineWorker)return;
-  try{
-    engineWorker=new Worker('engineWorker.js');
-    engineWorker.onmessage=e=>{
-      const l=e.data;
-      if(typeof l==='string'&&l.startsWith('bestmove'))engineReady=true;
-    };
-    engineWorker.postMessage('uci');
-    engineWorker.postMessage('isready');
-  }catch(err){console.warn('Motor:',err)}
-}
-function analyze(fen,cb,multipv=3,depth=12){
-  if(!engineWorker||!engineReady){cb(null);return}
-  const lines={};
-  const handler=e=>{
-    const d=e.data;
-    if(typeof d==='string'&&d.startsWith('info')&&d.includes('multipv')){
-      const m=d.match(/multipv (\d+).*score (cp|mate) (-?\d+).*pv (\S+)/);
-      if(m)lines[m[1]]={score:parseInt(m[3]),type:m[2],move:m[4]};
-    }
-    if(typeof d==='string'&&d.startsWith('bestmove')){
-      engineWorker.removeEventListener('message',handler);
-      cb(lines);
-    }
-  };
-  engineWorker.addEventListener('message',handler);
-  engineWorker.postMessage('setoption name MultiPV value '+multipv);
-  engineWorker.postMessage('position fen '+fen);
-  engineWorker.postMessage('go depth '+depth);
-}
-function getBestMove(fen,cb){
-  if(!engineWorker||!engineReady){cb(null);return}
-  let best=null;
-  const handler=e=>{
-    const d=e.data;
-    if(typeof d==='string'&&d.startsWith('bestmove')){
-      const m=d.match(/bestmove (\S+)/);
-      if(m)best=m[1];
-      engineWorker.removeEventListener('message',handler);
-      cb(best);
-    }
-  };
-  engineWorker.addEventListener('message',handler);
-  engineWorker.postMessage('setoption name MultiPV value 1');
-  engineWorker.postMessage('position fen '+fen);
-  engineWorker.postMessage('go depth 10');
-}
-
-/* ========================================================
-   COMPONENTE TABLERO
-   ======================================================== */
-function renderBoard(container,chess,opts={}){
-  const el=document.getElementById(container);
-  if(!el)return;
-  el.innerHTML='';
-  if(!chess){
-    el.innerHTML='<div style="grid-column:1/-1;padding:20px;color:#e0695a">Error: sin posición</div>';
-    return;
-  }
-  try{
-    const b=chess.board();
-    for(let r=0;r<8;r++)for(let c=0;c<8;c++){
-      const sq=document.createElement('div');
-      const light=(r+c)%2===0;
-      sq.className='square '+(light?'light':'dark');
-      const name='abcdefgh'[c]+(8-r);
-      sq.dataset.sq=name;
-      if(opts.lastMove&&(name===opts.lastMove.from||name===opts.lastMove.to))sq.classList.add('last-move');
-      if(opts.selected===name)sq.classList.add('selected');
-      if(opts.hint===name)sq.classList.add('hint');
-      if(opts.legal&&opts.legal.includes(name)){
-        sq.classList.add('legal');
-        if(b[r][c])sq.classList.add('occupied');
-      }
-      const p=b[r][c];
-      if(p&&p.type&&p.color){
-        const span=document.createElement('span');
-        span.className='piece '+p.color;
-        span.textContent=PIECES[p.type]||'?';
-        sq.appendChild(span);
-      }
-      if(r===7){
-        const cf=document.createElement('span');
-        cf.className='coord-file';cf.textContent='abcdefgh'[c];
-        sq.appendChild(cf);
-      }
-      if(c===0){
-        const cr=document.createElement('span');
-        cr.className='coord-rank';cr.textContent=8-r;
-        sq.appendChild(cr);
-      }
-      sq.onclick=()=>opts.onClick&&opts.onClick(name);
-      el.appendChild(sq);
-    }
-  }catch(err){
-    console.error('Render board:',err);
-    el.innerHTML='<div style="grid-column:1/-1;padding:20px;color:#e0695a">Error: '+err.message+'</div>';
-  }
-}
-
-function renderArrows(svgId,arrows){
-  const svg=document.getElementById(svgId);
-  if(!svg)return;
-  svg.innerHTML='';
-  arrows.forEach(a=>{
-    const fromRow=8-parseInt(a.from[1]);
-    const fromCol='abcdefgh'.indexOf(a.from[0]);
-    const toRow=8-parseInt(a.to[1]);
-    const toCol='abcdefgh'.indexOf(a.to[0]);
-    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
-    line.setAttribute('x1',fromCol+0.5);
-    line.setAttribute('y1',fromRow+0.5);
-    line.setAttribute('x2',toCol+0.5);
-    line.setAttribute('y2',toRow+0.5);
-    line.setAttribute('stroke',a.color||'#e8b84b');
-    line.setAttribute('stroke-width','0.15');
-    line.setAttribute('stroke-linecap','round');
-    line.setAttribute('marker-end','url(#arrowhead)');
-    const marker=document.createElementNS('http://www.w3.org/2000/svg','defs');
-    marker.innerHTML='<marker id="arrowhead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><polygon points="0 0, 6 3, 0 6" fill="'+(a.color||'#e8b84b')+'"/></marker>';
-    svg.appendChild(marker);
-    svg.appendChild(line);
-  });
-}
-
-function renderCaptured(chess,topId,botId){
-  const hist=chess.history({verbose:true});
-  const whiteCap=[],blackCap=[];
-  hist.forEach(m=>{
-    if(m.captured){
-      if(m.color==='w')blackCap.push(m.captured);
-      else whiteCap.push(m.captured);
-    }
-  });
-  const top=document.getElementById(topId);
-  const bot=document.getElementById(botId);
-  if(top)top.innerHTML=whiteCap.map(t=>`<span class="b">${PIECES[t]}</span>`).join('');
-  if(bot)bot.innerHTML=blackCap.map(t=>`<span class="w">${PIECES[t]}</span>`).join('');
-}
-
-function renderMovelist(chess,elId){
-  const el=document.getElementById(elId);
-  if(!el)return;
-  const hist=chess.history();
-  if(hist.length===0){el.innerHTML='<div style="color:#9e9c98;padding:6px">Sin jugadas</div>';return}
-  let html='';
-  for(let i=0;i<hist.length;i+=2){
-    const n=Math.floor(i/2)+1;
-    html+=`<div class="row"><span class="num">${n}.</span><span class="mv">${hist[i]||''}</span><span class="mv">${hist[i+1]||''}</span></div>`;
-  }
-  el.innerHTML=html;
-  el.scrollTop=el.scrollHeight;
-}
-
-/* ========================================================
-   NAVEGACIÓN
-   ======================================================== */
-function go(view){
-  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-  const v=document.getElementById(view);
-  if(v)v.classList.add('active');
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
-  if(view==='home')renderHome();
-  if(view==='lessons')renderLessons();
-  if(view==='trainer')renderTrainerSetup();
-  if(view==='stats')renderStats();
-  if(view==='play')renderPlaySetup();
-}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
-
-/* ========================================================
-   HOME
-   ======================================================== */
-function renderHome(){
-  const due=totalDueCount();
-  const totalCards=LESSONS.reduce((s,l)=>s+l.steps.filter(st=>st[0]==='w').length,0);
-  const mastered=Object.values(state.cards).filter(c=>c.rep>0&&c.iv>=15).length;
-  document.getElementById('home-dashboard').innerHTML=`
-    <div class="stat-card ${due>0?'due':''}"><div class="num">${due}</div><div class="lbl">Por repasar hoy</div></div>
-    <div class="stat-card"><div class="num">${mastered}</div><div class="lbl">Jugadas dominadas</div></div>
-    <div class="stat-card"><div class="num">${state.stats.streak}</div><div class="lbl">Días de racha</div></div>
-    <div class="stat-card"><div class="num">${totalCards}</div><div class="lbl">Total de jugadas</div></div>
-  `;
-  const dueList=LESSONS.map(l=>({l,due:lessonDueCount(l)})).filter(x=>x.due>0).sort((a,b)=>b.due-a.due);
-  const el=document.getElementById('home-due-list');
-  if(dueList.length===0){
-    el.innerHTML='<p style="color:var(--muted);font-size:.85rem;padding:10px">Todo repasado. ¡Buen trabajo! 🎉</p>';
-  }else{
-    el.innerHTML=dueList.map(x=>`
-      <button class="lesson-card due" onclick="startLesson('${x.l.id}')">
-        <div><strong>${x.l.t}</strong><p>${x.due} jugada(s) por repasar</p></div>
-        <span class="badge">Repasar</span>
-      </button>`).join('');
-  }
-}
-
-/* ========================================================
-   LISTA DE LECCIONES
-   ======================================================== */
-function renderLessons(){
-  const el=document.getElementById('lessons-list');
-  el.innerHTML=LESSONS.map(l=>{
-    const due=lessonDueCount(l);
-    const total=l.steps.filter(s=>s[0]==='w').length;
-    const tags=l.tags.map(t=>`<span class="tag ${t}">${t}</span>`).join('');
-    const badge=due>0?`${due} por repasar`:(state.cards[Object.keys(state.cards).find(k=>k.startsWith(l.id+'_'))]?'Aprendida':'Nueva');
-    const cls=due>0?'due':'';
-    return `<button class="lesson-card ${cls}" onclick="startLesson('${l.id}')">
-      <div><strong>${l.t}</strong><p>${l.d}</p><div class="tags">${tags}<span class="tag">Nivel ${l.lv}</span><span class="tag">${total} jugadas</span></div></div>
-      <span class="badge">${badge}</span>
-    </button>`;
-  }).join('');
-}
-
-/* ========================================================
-   LECCIÓN GUIADA
-   ======================================================== */
-let lessonState=null;
-function startLesson(id){
-  const lesson=LESSONS.find(l=>l.id===id);
-  if(!lesson)return;
-  go('lesson-detail');
-  document.getElementById('lesson-title').textContent=lesson.t;
-  document.getElementById('lesson-desc').textContent=lesson.d;
-  lessonState={lesson,step:0,chess:new Chess(),errors:0,selected:null,legal:[],hint:null,lastMove:null};
-  document.getElementById('coach-text-lesson').innerHTML='Empieza la lección. Juega la primera jugada del plan.';
-  document.getElementById('feedback-lesson').textContent='';
-  document.getElementById('feedback-lesson').className='feedback';
-  document.getElementById('progress-lesson').textContent='';
-  renderLessonBoard();
-  renderMovelist(lessonState.chess,'movelist-lesson');
-  updateEval('lesson-detail');
-}
-
-function renderLessonBoard(){
-  if(!lessonState)return;
-  renderBoard('board-lesson',lessonState.chess,{
-    selected:lessonState.selected,
-    legal:lessonState.legal,
-    hint:lessonState.hint,
-    lastMove:lessonState.lastMove,
-    onClick:onLessonClick
-  });
-  renderCaptured(lessonState.chess,'top-captured','bottom-captured');
-  renderArrows('arrows-lesson',lessonState.hint?[{from:lessonState.hint,to:lessonState.hintTo||lessonState.hint,color:'#e8b84b'}]:[]);
-}
-
-function onLessonClick(name){
-  if(!lessonState)return;
-  const p=pieceAt(lessonState.chess,name);
-  if(lessonState.selected){
-    if(name===lessonState.selected){lessonState.selected=null;lessonState.legal=[];renderLessonBoard();return}
-    let mv=null;
-    try{mv=lessonState.chess.move({from:lessonState.selected,to:name,promotion:'q'})}catch(e){}
-    if(mv){
-      const from=lessonState.selected;
-      lessonState.selected=null;lessonState.legal=[];lessonState.hint=null;lessonState.hintTo=null;
-      renderLessonBoard();
-      renderMovelist(lessonState.chess,'movelist-lesson');
-      handleLessonMove(mv,from);
-      return;
-    }
-    if(p&&p.color==='w'){lessonState.selected=name;lessonState.legal=computeLegal(lessonState.chess,name);renderLessonBoard()}
-    else{lessonState.selected=null;lessonState.legal=[];renderLessonBoard()}
-  }else{
-    if(p&&p.color==='w'){lessonState.selected=name;lessonState.legal=computeLegal(lessonState.chess,name);renderLessonBoard()}
-  }
-}
-
-function pieceAt(chess,name){
-  try{
-    const r=8-parseInt(name[1]);
-    const c='abcdefgh'.indexOf(name[0]);
-    const b=chess.board();
-    return b&&b[r]&&b[r][c]?b[r][c]:null;
-  }catch(e){return null}
-}
-function computeLegal(chess,from){
-  try{return chess.moves({square:from,verbose:true}).map(m=>m.to)}catch(e){return[]}
-}
-
-function handleLessonMove(mv,from){
-  const st=lessonState.lesson.steps[lessonState.step];
-  if(!st||st[0]!=='w'){try{lessonState.chess.undo()}catch(e){};renderLessonBoard();return}
-  lessonState.lastMove={from:mv.from,to:mv.to};
-  if(mv.san===st[1]){
-    lessonState.step++;
-    setFeedback('lesson','good',`✓ ${mv.san}: ${st[2]||'correcto'}`);
-    setCoach('lesson',`<span class="move">${mv.san}</span> ${st[2]||'es la jugada del libro.'}`);
-    renderLessonBoard();
-    renderMovelist(lessonState.chess,'movelist-lesson');
-    updateEval('lesson');
-    updateLessonProgress();
-    setTimeout(playLessonBlack,600);
-  }else{
-    lessonState.errors++;
-    try{lessonState.chess.undo()}catch(e){}
-    renderLessonBoard();
-    renderMovelist(lessonState.chess,'movelist-lesson');
-    // Check wrongMoves explanation
-    const wm=st[3]||{};
-    const expl=wm[mv.san];
-    setFeedback('lesson','bad',`✗ ${mv.san} no es la mejor. ${expl||'Intenta de nuevo.'}`);
-    setCoach('lesson',expl?`<span class="move">${mv.san}</span> ${expl}`:`<span class="move">${mv.san}</span> no encaja. Prueba otra vez.`);
-    // Save weak move
-    const wk=lessonState.lesson.id+'_'+lessonState.step;
-    state.weakMoves[wk]=(state.weakMoves[wk]||0)+1;
-    saveState();
-  }
-}
-
-function playLessonBlack(){
-  if(!lessonState)return;
-  const st=lessonState.lesson.steps[lessonState.step];
-  if(!st){finishLesson();return}
-  if(st[0]==='b'){
-    try{lessonState.chess.move(st[1])}catch(e){}
-    lessonState.lastMove={from:null,to:null}; // updated below
-    const hist=lessonState.chess.history({verbose:true});
-    if(hist.length>0)lessonState.lastMove={from:hist[hist.length-1].from,to:hist[hist.length-1].to};
-    lessonState.step++;
-    renderLessonBoard();
-    renderMovelist(lessonState.chess,'movelist-lesson');
-    updateEval('lesson');
-    updateLessonProgress();
-    setTimeout(()=>{if(lessonState.step>=lessonState.lesson.steps.length)finishLesson()},300);
-  }else{
-    updateLessonProgress();
-  }
-}
-
-function updateLessonProgress(){
-  if(!lessonState)return;
-  const total=lessonState.lesson.steps.filter(s=>s[0]==='w').length;
-  const done=lessonState.lesson.steps.slice(0,lessonState.step).filter(s=>s[0]==='w').length;
-  document.getElementById('progress-lesson').textContent=`Progreso: ${done} / ${total}`;
-}
-
-function finishLesson(){
-  const l=lessonState.lesson;
-  const q=lessonState.errors===0?5:lessonState.errors===1?4:lessonState.errors===2?3:2;
-  // Update all white moves as one lesson
-  l.steps.forEach((s,i)=>{
-    if(s[0]==='w')updateCardSRS(l.id,i,q);
-  });
-  setFeedback('lesson','good',`🎉 ¡Lección completada! ${lessonState.errors===0?'Sin errores.':`Con ${lessonState.errors} error(es).`}`);
-  setCoach('lesson',`¡Excelente trabajo! Has completado <strong>${l.t}</strong>. Vuelve mañana para repasar.`);
-  renderLessons();
-}
-
-function setFeedback(id,type,msg){
-  const el=document.getElementById('feedback-'+id);
-  if(!el)return;
-  el.className='feedback '+type;
-  el.textContent=msg;
-}
-function setCoach(id,html){
-  const el=document.getElementById('coach-text-'+id);
-  if(el)el.innerHTML=html;
-}
-
-function lessonHint(){
-  if(!lessonState)return;
-  const st=lessonState.lesson.steps[lessonState.step];
-  if(!st||st[0]!=='w')return;
-  const moves=lessonState.chess.moves({verbose:true});
-  const target=moves.find(m=>m.san===st[1]);
-  if(target){
-    lessonState.hint=target.from;
-    lessonState.hintTo=target.to;
-    renderLessonBoard();
-    setFeedback('lesson','hint',`💡 Pista: mueve la pieza marcada.`);
-    setCoach('lesson',`Pista: la jugada correcta es <span class="move">${st[1]}</span>. ${st[2]||''}`);
-  }
-}
-function lessonUndo(){
-  if(!lessonState)return;
-  try{
-    lessonState.chess.undo();
-    if(lessonState.chess.turn()==='b')lessonState.chess.undo();
-    if(lessonState.step>=2)lessonState.step-=2;
-    lessonState.selected=null;lessonState.legal=[];lessonState.hint=null;
-    renderLessonBoard();
-    renderMovelist(lessonState.chess,'movelist-lesson');
-    setFeedback('lesson','hint','Jugada deshecha.');
-  }catch(e){}
-}
-function lessonReset(){if(lessonState)startLesson(lessonState.lesson.id)}
-
-function lessonAnalyze(){
-  if(!lessonState)return;
-  if(!engineReady){setCoach('lesson','El motor está cargando, espera un momento.');return}
-  setCoach('lesson','Analizando con Stockfish...');
-  analyze(lessonState.chess.fen(),lines=>{
-    if(!lines||!lines['1']){setCoach('lesson','Sin análisis.');return}
-    const top=lines['1'];
-    const sc=top.type==='mate'?`mate en ${top.score}`:(top.score>0?'+'+top.score:top.score);
-    setCoach('lesson',`<strong>Stockfish:</strong> la mejor jugada es <span class="move">${top.move}</span> (evaluación ${sc}).`);
-  });
-}
-
-function updateEval(viewId){
-  const chess=lessonState&&viewId==='lesson'?lessonState.chess:null;
-  if(!chess)return;
-  if(!engineWorker||!engineReady)return;
-  analyze(chess.fen(),lines=>{
-    if(!lines||!lines['1'])return;
-    const f=lines['1'];
-    let pct=50,label='0.0';
-    if(f.type==='cp'){pct=Math.max(5,Math.min(95,50+f.score/10));label=(f.score>0?'+':'')+(f.score/100).toFixed(1)}
-    else{pct=f.score>0?98:2;label=f.score>0?'M'+f.score:'-M'+Math.abs(f.score)}
-    const fill=document.getElementById('eval-fill-'+viewId);
-    const lab=document.getElementById('eval-label-'+viewId);
-    if(fill)fill.style.height=pct+'%';
-    if(lab)lab.textContent=label;
-  },1,10);
-}
-
-/* ========================================================
-   ENTRENADOR (MoveTrainer SRS)
-   ======================================================== */
-let trainerState=null;
-function renderTrainerSetup(){
-  document.getElementById('trainer-setup').style.display='block';
-  document.getElementById('trainer-session').style.display='none';
-  const el=document.getElementById('trainer-lesson-list');
-  el.innerHTML=LESSONS.map(l=>{
-    const due=lessonDueCount(l);
-    const total=l.steps.filter(s=>s[0]==='w').length;
-    return `<button onclick="startLessonTraining('${l.id}')">
-      <strong>${l.t}</strong>
-      <span style="font-size:.75rem;color:var(--muted)">${due>0?due+' pendientes':'Al día'} · ${total} jugadas</span>
-    </button>`;
-  }).join('');
-}
-
-function startLessonTraining(id){
-  const lesson=LESSONS.find(l=>l.id===id);
-  if(!lesson)return;
-  startTrainer([lesson]);
-}
-
-function startQuickTrain(){
-  const dueLessons=LESSONS.filter(l=>lessonDueCount(l)>0);
-  if(dueLessons.length===0){
-    alert('¡Todo al día! Vuelve mañana o elige una lección concreta.');
-    return;
-  }
-  startTrainer(dueLessons);
-}
-
-function startTrainer(lessons){
-  go('trainer');
-  document.getElementById('trainer-setup').style.display='none';
-  document.getElementById('trainer-session').style.display='block';
-  // Build card list
-  const cards=[];
-  lessons.forEach(l=>{
-    l.steps.forEach((s,i)=>{
-      if(s[0]==='w'&&isCardDue(l.id,i))cards.push({lessonId:l.id,stepIdx:i});
-    });
-  });
-  // Shuffle
-  cards.sort(()=>Math.random()-0.5);
-  trainerState={cards,idx:0,correct:0,failed:0,currentCard:null,chess:new Chess(),selected:null,legal:[],hint:null,hintTo:null,waitingBlack:false,attempts:0};
-  if(cards.length===0){
-    document.getElementById('trainer-prompt').textContent='No hay jugadas pendientes.';
-    return;
-  }
-  nextTrainerCard();
-}
-
-function nextTrainerCard(){
-  if(!trainerState)return;
-  if(trainerState.idx>=trainerState.cards.length){finishTrainer();return}
-  const card=trainerState.cards[trainerState.idx];
-  const lesson=LESSONS.find(l=>l.id===card.lessonId);
-  // Setup position before step
-  const chess=new Chess();
-  for(let i=0;i<card.stepIdx;i++){
-    try{chess.move(lesson.steps[i][1])}catch(e){}
-  }
-  trainerState.currentCard=card;
-  trainerState.chess=chess;
-  trainerState.selected=null;trainerState.legal=[];trainerState.hint=null;trainerState.hintTo=null;
-  trainerState.attempts=0;
-  const totalCards=trainerState.cards.length;
-  document.getElementById('trainer-counter').textContent=`${trainerState.idx+1} / ${totalCards}`;
-  document.getElementById('trainer-score').textContent=`✓ ${trainerState.correct} · ✗ ${trainerState.failed}`;
-  document.getElementById('trainer-prompt').innerHTML=`<div>Encuentra la mejor jugada${trainerState.attempts>0?' (intento '+trainerState.attempts+')':''}</div><div class="lesson-ref">${lesson.t}</div>`;
-  setCoach('trainer','Encuentra la jugada correcta en esta posición.');
-  setFeedback('trainer','','');
-  renderTrainerBoard();
-}
-
-function renderTrainerBoard(){
-  if(!trainerState)return;
-  const hist=trainerState.chess.history({verbose:true});
-  const last=hist.length>0?{from:hist[hist.length-1].from,to:hist[hist.length-1].to}:null;
-  renderBoard('board-trainer',trainerState.chess,{
-    selected:trainerState.selected,
-    legal:trainerState.legal,
-    hint:trainerState.hint,
-    lastMove:last,
-    onClick:onTrainerClick
-  });
-  renderCaptured(trainerState.chess,'top-cap-trainer','bottom-cap-trainer');
-  renderArrows('arrows-trainer',trainerState.hintTo?[{from:trainerState.hint,to:trainerState.hintTo,color:'#81b64c'}]:[]);
-}
-
-function onTrainerClick(name){
-  if(!trainerState||trainerState.waitingBlack)return;
-  const p=pieceAt(trainerState.chess,name);
-  if(trainerState.selected){
-    if(name===trainerState.selected){trainerState.selected=null;trainerState.legal=[];renderTrainerBoard();return}
-    let mv=null;
-    try{mv=trainerState.chess.move({from:trainerState.selected,to:name,promotion:'q'})}catch(e){}
-    if(mv){
-      trainerState.selected=null;trainerState.legal=[];trainerState.hint=null;trainerState.hintTo=null;
-      renderTrainerBoard();
-      handleTrainerMove(mv);
-      return;
-    }
-    if(p&&p.color==='w'){trainerState.selected=name;trainerState.legal=computeLegal(trainerState.chess,name);renderTrainerBoard()}
-    else{trainerState.selected=null;trainerState.legal=[];renderTrainerBoard()}
-  }else{
-    if(p&&p.color==='w'){trainerState.selected=name;trainerState.legal=computeLegal(trainerState.chess,name);renderTrainerBoard()}
-  }
-}
-
-function handleTrainerMove(mv){
-  if(!trainerState)return;
-  const card=trainerState.currentCard;
-  const lesson=LESSONS.find(l=>l.id===card.lessonId);
-  const step=lesson.steps[card.stepIdx];
-  trainerState.attempts++;
-  if(mv.san===step[1]){
-    // Correct!
-    trainerState.correct++;
-    setFeedback('trainer','good',`✓ ${mv.san}: ${step[2]||'Correcto'}`);
-    setCoach('trainer',`<span class="move">${mv.san}</span> ${step[2]||'es la jugada correcta.'}`);
-    // Play black response if exists
-    const blackStep=lesson.steps[card.stepIdx+1];
-    setTimeout(()=>{
-      if(blackStep&&blackStep[0]==='b'){
-        try{trainerState.chess.move(blackStep[1])}catch(e){}
-        renderTrainerBoard();
-      }
-      // SRS: if first try correct = 5, else smaller
-      const q=trainerState.attempts===1?5:trainerState.attempts===2?4:3;
-      updateCardSRS(card.lessonId,card.stepIdx,q);
-      trainerState.idx++;
-      setTimeout(nextTrainerCard,600);
-    },600);
-  }else{
-    // Wrong
-    trainerState.failed++;
-    try{trainerState.chess.undo()}catch(e){}
-    renderTrainerBoard();
-    const wm=step[3]||{};
-    const expl=wm[mv.san]||`La jugada correcta es ${step[1]}.`;
-    setFeedback('trainer','bad',`✗ ${mv.san} no es la mejor. ${expl}`);
-    setCoach('trainer',`<span class="move">${mv.san}</span> no es correcta. ${expl}`);
-    // Show hint arrow
-    const moves=trainerState.chess.moves({verbose:true});
-    const target=moves.find(m=>m.san===step[1]);
-    if(target){
-      trainerState.hint=target.from;
-      trainerState.hintTo=target.to;
-      setTimeout(renderTrainerBoard,150);
-    }
-    // Record weak move
-    const wk=card.lessonId+'_'+card.stepIdx;
-    state.weakMoves[wk]=(state.weakMoves[wk]||0)+1;
-    saveState();
-    // Re-ask after 2.5s
-    setTimeout(()=>{
-      trainerState.hint=null;trainerState.hintTo=null;
-      trainerState.chess=new Chess();
-      for(let i=0;i<card.stepIdx;i++){try{trainerState.chess.move(lesson.steps[i][1])}catch(e){}}
-      trainerState.selected=null;trainerState.legal=[];
-      document.getElementById('trainer-prompt').innerHTML=`<div>Encuentra la mejor jugada (intento ${trainerState.attempts+1})</div><div class="lesson-ref">${lesson.t}</div>`;
-      renderTrainerBoard();
-    },2500);
-  }
-}
-
-function trainerHint(){
-  if(!trainerState||!trainerState.currentCard)return;
-  const card=trainerState.currentCard;
-  const lesson=LESSONS.find(l=>l.id===card.lessonId);
-  const step=lesson.steps[card.stepIdx];
-  const moves=trainerState.chess.moves({verbose:true});
-  const target=moves.find(m=>m.san===step[1]);
-  if(target){
-    trainerState.hint=target.from;
-    trainerState.hintTo=target.to;
-    renderTrainerBoard();
-    setCoach('trainer',`Pista: <span class="move">${step[1]}</span> ${step[2]||''}`);
-  }
-}
-
-function trainerSkip(){
-  if(!trainerState)return;
-  trainerState.failed++;
-  updateCardSRS(trainerState.currentCard.lessonId,trainerState.currentCard.stepIdx,2);
-  trainerState.idx++;
-  nextTrainerCard();
-}
-
-function exitTrainer(){
-  trainerState=null;
-  go('trainer');
-}
-
-function finishTrainer(){
-  const total=trainerState.cards.length;
-  const correct=trainerState.correct;
-  const failed=trainerState.failed;
-  setCoach('trainer',`🎉 ¡Sesión completada! ${correct} correctas, ${failed} fallos. ¡Vuelve mañana para repasar!`);
-  setFeedback('trainer','good',`Sesión terminada: ${correct}/${total} aciertos.`);
-  document.getElementById('trainer-prompt').textContent='¡Sesión completada!';
-  setTimeout(()=>{
-    if(confirm('¿Volver a entrenar?'))startQuickTrain();
-    else go('home');
-  },2000);
-}
-
-/* ========================================================
-   PRÁCTICA LIBRE vs STOCKFISH
-   ======================================================== */
-let playState=null;
-function renderPlaySetup(){
-  document.getElementById('play-setup').style.display='block';
-  document.getElementById('play-session').style.display='none';
-  const sel=document.getElementById('play-defense');
-  sel.innerHTML='<option value="">Posición inicial estándar</option>';
-  LESSONS.forEach(l=>{
-    const opt=document.createElement('option');
-    opt.value=l.id;opt.textContent=l.t;
-    sel.appendChild(opt);
-  });
-}
-
-function startFreePlay(){
-  const defId=document.getElementById('play-defense').value;
-  document.getElementById('play-setup').style.display='none';
-  document.getElementById('play-session').style.display='block';
-  const chess=new Chess();
-  if(defId){
-    const l=LESSONS.find(x=>x.id===defId);
-    if(l){
-      // Setup to end of first few moves
-      const limit=Math.min(l.steps.length,8);
-      for(let i=0;i<limit;i++){
-        if(l.steps[i][0]==='b'||i%2===1){
-          try{chess.move(l.steps[i][1])}catch(e){}
-        }
-      }
-    }
-  }
-  playState={chess,selected:null,legal:[],hint:null,hintTo:null,waiting:false,lastMove:null,evalHistory:[]};
-  document.getElementById('coach-text-play').innerHTML='Juega tu primera jugada. Te diré si es buena o si pierdes ventaja.';
-  document.getElementById('feedback-play').textContent='';
-  document.getElementById('feedback-play').className='feedback';
-  renderPlayBoard();
-  updatePlayStatus();
-}
-
-function renderPlayBoard(){
-  if(!playState)return;
-  renderBoard('board-play',playState.chess,{
-    selected:playState.selected,
-    legal:playState.legal,
-    hint:playState.hint,
-    lastMove:playState.lastMove,
-    onClick:onPlayClick
-  });
-  renderCaptured(playState.chess,'top-cap-play','bottom-cap-play');
-  renderArrows('arrows-play',playState.hintTo?[{from:playState.hint,to:playState.hintTo,color:'#81b64c'}]:[]);
-}
-
-function onPlayClick(name){
-  if(!playState||playState.waiting)return;
-  if(playState.chess.turn()!=='w')return;
-  const p=pieceAt(playState.chess,name);
-  if(playState.selected){
-    if(name===playState.selected){playState.selected=null;playState.legal=[];renderPlayBoard();return}
-    let mv=null;
-    try{mv=playState.chess.move({from:playState.selected,to:name,promotion:'q'})}catch(e){}
-    if(mv){
-      playState.selected=null;playState.legal=[];playState.hint=null;playState.hintTo=null;
-      playState.lastMove={from:mv.from,to:mv.to};
-      renderPlayBoard();
-      handlePlayMove(mv);
-      return;
-    }
-    if(p&&p.color==='w'){playState.selected=name;playState.legal=computeLegal(playState.chess,name);renderPlayBoard()}
-    else{playState.selected=null;playState.legal=[];renderPlayBoard()}
-  }else{
-    if(p&&p.color==='w'){playState.selected=name;playState.legal=computeLegal(playState.chess,name);renderPlayBoard()}
-  }
-}
-
-function handlePlayMove(mv){
-  playState.waiting=true;
-  document.getElementById('play-status').textContent='Analizando...';
-  // Analyze user's move
-  analyze(playState.chess.fen(),lines=>{
-    if(lines&&lines['1']){
-      const f=lines['1'];
-      let label='0.0';
-      if(f.type==='cp')label=(f.score>0?'+':'')+(f.score/100).toFixed(1);
-      else label=f.score>0?'M'+f.score:'-M'+Math.abs(f.score);
-      document.getElementById('play-eval').textContent=label;
-      // Coach feedback
-      const prevEval=playState.evalHistory[playState.evalHistory.length-1]||0;
-      const curEval=f.type==='cp'?f.score:0;
-      const diff=prevEval-curEval;
-      if(diff>150){
-        setCoach('play',`<span class="move">${mv.san}</span> pierde ventaja (${(diff/100).toFixed(1)} peones). El coach sugiere revisar.`);
-        setFeedback('play','bad',`⚠ ${mv.san} pierde ventaja.`);
-      }else if(diff>50){
-        setCoach('play',`<span class="move">${mv.san}</span> es jugable, pero hay opciones mejores.`);
-        setFeedback('play','hint',`${mv.san} es aceptable, pero no la mejor.`);
-      }else{
-        setCoach('play',`<span class="move">${mv.san}</span> es una buena jugada.`);
-        setFeedback('play','good',`✓ ${mv.san} es sólida.`);
-      }
-      playState.evalHistory.push(curEval);
-    }
-    // Stockfish response
-    setTimeout(stockfishRespond,400);
-  },1,10);
-}
-
-function stockfishRespond(){
-  if(!playState)return;
-  if(playState.chess.game_over()){
-    document.getElementById('play-status').textContent='Fin de la partida';
-    setCoach('play','Fin de la partida. '+(playState.chess.in_checkmate()?'¡Jaque mate!':'Tablas.'));
-    playState.waiting=false;
-    return;
-  }
-  getBestMove(playState.chess.fen(),best=>{
-    if(!best){playState.waiting=false;return}
-    try{
-      const from=best.slice(0,2);
-      const to=best.slice(2,4);
-      const promotion=best.length>4?best[4]:undefined;
-      playState.chess.move({from,to,promotion});
-      playState.lastMove={from,to};
-      renderPlayBoard();
-    }catch(e){console.warn(e)}
-    playState.waiting=false;
-    updatePlayStatus();
-  });
-}
-
-function updatePlayStatus(){
-  if(!playState)return;
-  if(playState.chess.game_over()){
-    document.getElementById('play-status').textContent='Fin';
-  }else if(playState.chess.turn()==='w'){
-    document.getElementById('play-status').textContent='Tu turno';
-  }else{
-    document.getElementById('play-status').textContent='Stockfish piensa...';
-  }
-}
-
-function playHint(){
-  if(!playState||playState.waiting)return;
-  if(!engineReady){setCoach('play','El motor carga, espera.');return}
-  analyze(playState.chess.fen(),lines=>{
-    if(!lines||!lines['1'])return;
-    const top=lines['1'];
-    const m=top.move;
-    const from=m.slice(0,2),to=m.slice(2,4);
-    playState.hint=from;playState.hintTo=to;
-    renderPlayBoard();
-    setCoach('play',`Sugerencia del coach: <span class="move">${m}</span>. Sigue los principios del Colle.`);
-  },1,10);
-}
-
-function playUndo(){
-  if(!playState)return;
-  try{
-    playState.chess.undo();
-    if(playState.chess.turn()==='b')playState.chess.undo();
-    playState.selected=null;playState.legal=[];playState.hint=null;
-    renderPlayBoard();
-    updatePlayStatus();
-  }catch(e){}
-}
-
-function exitPlay(){
-  playState=null;
-  go('play');
-}
-
-/* ========================================================
-   ESTADÍSTICAS
-   ======================================================== */
-function renderStats(){
-  const total=state.stats.totalAttempts;
-  const correct=state.stats.correctAttempts;
-  const pct=total>0?Math.round(correct/total*100):0;
-  const due=totalDueCount();
-  const learned=Object.values(state.cards).filter(c=>c.rep>0).length;
-  document.getElementById('stats-grid').innerHTML=`
-    <div class="stat-card"><div class="num">${pct}%</div><div class="lbl">Éxito</div></div>
-    <div class="stat-card"><div class="num">${state.stats.streak}</div><div class="lbl">Racha</div></div>
-    <div class="stat-card"><div class="num">${learned}</div><div class="lbl">Jugadas aprendidas</div></div>
-    <div class="stat-card"><div class="num">${due}</div><div class="lbl">Pendientes hoy</div></div>
-    <div class="stat-card"><div class="num">${total}</div><div class="lbl">Total intentos</div></div>
-    <div class="stat-card"><div class="num">${correct}</div><div class="lbl">Aciertos</div></div>
-  `;
-  // Weak moves
-  const weak=Object.entries(state.weakMoves).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  const wkEl=document.getElementById('weak-moves');
-  if(weak.length===0){
-    wkEl.innerHTML='<p style="color:var(--muted);font-size:.83rem">Sin datos aún. Entrena para ver tus jugadas más difíciles.</p>';
-  }else{
-    wkEl.innerHTML=weak.map(([k,v])=>{
-      const [lid,sidx]=k.split('_');
-      const l=LESSONS.find(x=>x.id===lid);
-      if(!l)return '';
-      const step=l.steps[parseInt(sidx)];
-      return `<div class="weak-move"><span>${l.t} → <span class="mv">${step?step[1]:'?'}</span></span><span class="err">${v} fallos</span></div>`;
-    }).join('');
-  }
-  // Recent activity
-  const recentEl=document.getElementById('recent-activity');
-  if(state.stats.lastReviewTs){
-    const days=Math.floor((Date.now()-state.stats.lastReviewTs)/86400000);
-    const dtxt=days===0?'hoy':days===1?'ayer':`hace ${days} días`;
-    recentEl.innerHTML=`<p style="color:var(--muted);font-size:.83rem">Último repaso: ${dtxt}.</p>`;
-  }else{
-    recentEl.innerHTML='<p style="color:var(--muted);font-size:.83rem">Sin actividad todavía.</p>';
-  }
-}
-
-/* ========================================================
-   INIT
-   ======================================================== */
-renderHome();
-initEngine();
-if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('sw.js').catch(()=>{});
-}
-</script>
-</body>
-</html>
+{id:'s1',t:'1. Estructura básica del Colle',d:'El triángulo d4-e3-c3 y el desarrollo armónico.',tags:['fund'],lv:1,m:[
+['d4','d4 controla el centro y abre el alfil de casillas oscuras.'],['d5',''],
+['Nf3','Nf3 desarrolla el caballo y prepara el enroque.'],['Nf6',''],
+['e3','e3 sostiene d4 y libera el alfil de casillas claras.',{e4:'e4 aquí es prematuro: pierde el control de d4 y permite ...dxe4.'}],['e6',''],
+['Bd3','Bd3 apunta a h7 y apoya una futura e4.'],['c5',''],
+['c3','c3 completa el triángulo d4-e3-c3.'],['Nc6',''],
+['Nbd2','Nbd2 apoya e4 sin obstruir el peón c.'],['Bd6',''],
+['O-O','Enroque: seguridad del rey y conexión de torres.'],['O-O',''],
+['e4','e4: la ruptura temática. Libera el juego y ataca el centro.']]},
+
+{id:'s2',t:'2. La ruptura e4 (tema central)',d:'La jugada clave del Colle. Aprende cuándo y cómo ejecutarla.',tags:['fund'],lv:2,m:[
+['d4','d4 controla el centro.'],['d5',''],
+['Nf3','Nf3 desarrolla.'],['Nf6',''],
+['e3','e3 sostiene d4.'],['e6',''],
+['Bd3','Bd3 apunta a h7.'],['c5',''],
+['c3','c3 forma la pirámide.'],['Nc6',''],
+['Nbd2','Nbd2 apoya e4.'],['Bd6',''],
+['O-O','Enroque.'],['O-O',''],
+['e4','¡La ruptura temática! e4 libera el alfil de casillas claras y ataca el centro.',{dxc5:'dxc5 cede el centro y permite ...dxc5 con juego cómodo para las negras.'}],['dxe4',''],
+['Nxe4','Nxe4: recaptura natural con el caballo de d2.'],['Nxe4',''],
+['Bxe4','Bxe4: recaptura con el alfil, apuntando directamente a h7.']]},
+
+{id:'s3',t:'3. Colle-Koltanowski',d:'La línea clásica completa: e4, recaptura y presión en el flanco de rey.',tags:['fund','kolt'],lv:2,m:[
+['d4','d4 controla el centro.'],['d5',''],
+['Nf3','Nf3 desarrolla.'],['Nf6',''],
+['e3','e3 sostiene d4.'],['e6',''],
+['Bd3','Bd3 apunta a h7.'],['c5',''],
+['c3','c3 forma la pirámide.'],['Nc6',''],
+['Nbd2','Nbd2 apoya e4.'],['Bd6',''],
+['O-O','Enroque.'],['O-O',''],
+['e4','e4: ruptura temática.'],['dxe4',''],
+['Nxe4','Nxe4: recaptura con el caballo de d2.'],['Nxe4',''],
+['Bxe4','Bxe4: recaptura con el alfil.']]},
+
+{id:'s4',t:'4. Colle-Zukertort (b3+Bb2)',d:'Sistema con b3 y Bb2 para presionar e5 desde la gran diagonal.',tags:['fund','zuk'],lv:2,m:[
+['d4','d4 controla el centro.'],['Nf6',''],
+['Nf3','Nf3 desarrolla.'],['e6',''],
+['e3','e3 sostiene d4.'],['b6',''],
+['Bd3','Bd3 apunta a h7.'],['Bb7',''],
+['Nbd2','Nbd2 apoya e4.'],['c5',''],
+['c3','c3 forma la pirámide.'],['Be7',''],
+['O-O','Enroque.'],['O-O',''],
+['b3','b3: prepara Bb2, el alfil de casillas oscuras que presiona e5 desde lejos.',{e4:'e4 aquí permite ...cxd4 y las negras igualan. b3 es más flexible.'}],['d5',''],
+['Bb2','Bb2: alfil en la gran diagonal, presionando e5. Plan: Re1+e4.']]},
+
+{id:'s5',t:'5. Ataque en el flanco de rey',d:'Plan agresivo: Qc2, Re1, Ng5 para lanzar el ataque contra el rey.',tags:['fund','atk'],lv:3,m:[
+['d4','d4 controla el centro.'],['d5',''],
+['Nf3','Nf3 desarrolla.'],['Nf6',''],
+['e3','e3 sostiene d4.'],['e6',''],
+['Bd3','Bd3 apunta a h7.'],['c5',''],
+['c3','c3 forma la pirámide.'],['Nc6',''],
+['Nbd2','Nbd2 apoya e4.'],['Bd6',''],
+['O-O','Enroque.'],['O-O',''],
+['e4','e4: ruptura temática.'],['dxe4',''],
+['Nxe4','Nxe4: recaptura con el caballo.'],['Nxe4',''],
+['Bxe4','Bxe4: recaptura con el alfil.'],['Qc7',''],
+['Qc2','Qc2: la dama se activa y prepara el ataque en el flanco de rey.'],['h6',''],
+['Re1','Re1: torre centralizada, apoyando e5.'],['Bd6',''],
+['Ng5','Ng5: amenaza Qh7#. El ataque es muy peligroso.']]},
+
+{id:'s6',t:'6. vs QGD clásica (d5/e6/c5)',d:'La defensa clásica. El plan es e4 temático.',tags:['def'],lv:2,m:[
+['d4','d4 controla el centro.'],['d5',''],
+['Nf3','Nf3 desarrolla.'],['Nf6',''],
+['e3','e3 sostiene d4.'],['e6',''],
+['Bd3','Bd3 apunta a h7.'],['c5',''],
+['c3','c3 forma la pirámide.'],['Nc6',''],
+['Nbd2','Nbd2 apoya e4.'],['Bd6',''],
+['O-O','Enroque.'],['O-O',''],
+['e4','e4: ruptura temática.']]},
+
+{id:'s7',t:'7. vs ...f5 temprana (holandesa)',d:'Las negras bloquean e4 con ...f5. Plan alternativo con b3 y Bb2.',tags:['def','hol'],lv:3,m:[
+['d4','d4 controla el centro.'],['d5',''],
+['Nf3','Nf3 desarrolla.'],['Nf6',''],
+['e3','e3 sostiene d4.'],['e6',''],
+['Bd3','Bd3 apunta a h7.'],['Bd6',''],
+['c3','c3 forma la pirámide.'],['O-O',''],
+['Nbd2','Nbd2 apoya e4.'],['f5',''],
+['O-O','Enroque. Las negras han debilitado su estructura con ...f5.'],['c5',''],
+['b3','b3: prepara Bb2 para presionar e5 y frenar el ...f4.'],['Qe8',''],
+['Bb2','Bb2: alfil en la gran diagonal.'],['Nc6',''],
+['c4','c4: ataca d5 y abre el centro.']]},
+
+{id:'s8',t:'8. vs ...g6 (fianchetto de rey)',d:'Las negras fianchetan el alfil de rey. El plan es e4 rápido.',tags:['def','mod'],lv:3,m:[
+['d4','d4 controla el centro.'],['Nf6',''],
+['Nf3','Nf3 desarrolla.'],['g6',''],
+['e3','e3 sostiene d4.'],['Bg7',''],
+['Bd3','Bd3 apunta a h7.'],['O-O',''],
+['c3','c3 forma la pirámide.'],['d6',''],
+['Nbd2','Nbd2 apoya e4.'],['Nbd7',''],
+['O-O','Enroque.'],['c5',''],
+['e4','e4: ruptura temática. El alfil de g7 queda pasivo.'],['cxd4',''],
+['cxd4','cxd4: recaptura con el peón c.'],['dxe4',''],
+['Nxe4','Nxe4: recaptura con el caballo, con más espacio.']]},
+
+{id:'s9',t:'9. vs ...b6 (Queen\'s Indian)',d:'Las negras fianchetan el alfil de dama. Transpón con b3 y Bb2.',tags:['def','ind'],lv:3,m:[
+['d4','d4 controla el centro.'],['Nf6',''],
+['Nf3','Nf3 desarrolla.'],['b6',''],
+['e3','e3 sostiene d4.'],['Bb7',''],
+['Bd3','Bd3 apunta a h7.'],['e6',''],
+['c3','c3 forma la pirámide.'],['Be7',''],
+['Nbd2','Nbd2 apoya e4.'],['O-O',''],
+['O-O','Enroque.'],['d5',''],
+['e4','e4: ruptura temática con ventaja de espacio.']]},
+
+{id:'s10',t:'10. vs ...Bf5 (Baltic)',d:'Las negras atacan tu alfil de d3. Responde con c3 y Qxd3.',tags:['def'],lv:3,m:[
+['d4','d4 controla el centro.'],['d5',''],
+['Nf3','Nf3 desarrolla.'],['Nf6',''],
+['e3','e3 sostiene d4.'],['Bf5',''],
+['Bd3','Bd3 acepta el desafío.'],['e6',''],
+['c3','c3 forma la pirámide.'],['Bxd3',''],
+['Qxd3','Qxd3: recaptura con la dama.'],['Nbd7',''],
+['Nbd2','Nbd2 apoya e4.'],['Bd6',''],
+['O-O','Enroque.'],['O-O',''],
+['e4','e4: ruptura temática.']]},
+
+{id:'s11',t:'11. vs ...Bg4 (clavada)',d:'Las negras clavan tu caballo. Rompe con h3.',tags:['def'],lv:3,m:[
+['d4','d4 controla el centro.'],['d5',''],
+['Nf3','Nf3 desarrolla.'],['Nf6',''],
+['e3','e3 sostiene d4.'],['Bg4',''],
+['h3','h3: rompe la clavada y expulsa el alfil.',{Be2:'Be2 también es posible, pero h3 es más enérgico.'}],['Bh5',''],
+['Bd3','Bd3 apunta a h7.'],['e6',''],
+['c3','c3 forma la pirámide.'],['Bd6',''],
+['Nbd2','Nbd2 apoya e4.'],['O-O',''],
+['O-O','Enroque.'],['Nbd7',''],
+['e4','e4: ruptura temática.']]},
+
+{id:'s12',t:'12. vs ...c6 (eslava)',d:'Estructura sólida. El plan es e4, con calma.',tags:['def','slav'],lv:3,m:[
+['d4','d4 controla el centro.'],['d5',''],
+['Nf3','Nf3 desarrolla.'],['Nf6',''],
+['e3','e3 sostiene d4.'],['c6',''],
+['Bd3','Bd3 apunta a h7.'],['Bf5',''],
+['c3','c3 forma la pirámide.'],['e6',''],
+['Nbd2','Nbd2 apoya e4.'],['Bd6',''],
+['O-O','Enroque.'],['O-O',''],
+['e4','e4: ruptura temática.']]},
+
+{id:'s13',t:'13. vs ...Qb6 (presión a d4)',d:'Las negras presionan d4. Defiende con c3 y fuerza cambio de damas.',tags:['def'],lv:4,m:[
+['d4','d4 controla el centro.'],['d5',''],
+['Nf3','Nf3 desarrolla.'],['Nf6',''],
+['e3','e3 sostiene d4.'],['e6',''],
+['Bd3','Bd3 apunta a h7.'],['c5',''],
+['c3','c3 forma la pirámide.'],['Qb6',''],
+['Qb3','Qb3: fuerza el cambio de damas.'],['cxd4',''],
+['exd4','exd4: recaptura con el peón.'],['Qxb3',''],
+['axb3','axb3: recaptura con el peón a.'],['Nc6',''],
+['Nbd2','Nbd2 apoya e4.'],['Bd6',''],
+['O-O','Enroque.'],['O-O',''],
+['e4','e4: ruptura temática.']]},
+
+{id:'s14',t:'14. vs ...c5 temprana (Benoni)',d:'Las negras evitan la estructura clásica con ...c5 sin ...d5.',tags:['def','ben'],lv:3,m:[
+['d4','d4 controla el centro.'],['Nf6',''],
+['Nf3','Nf3 desarrolla.'],['c5',''],
+['e3','e3 sostiene d4.'],['e6',''],
+['Bd3','Bd3 apunta a h7.'],['d5',''],
+['c3','c3 forma la pirámide.'],['Nc6',''],
+['Nbd2','Nbd2 apoya e4.'],['Bd6',''],
+['O-O','Enroque.'],['O-O',''],
+['e4','e4: ruptura temática.']]},
+
+{id:'s15',t:'15. vs QGD ortodoxa',d:'Defensa sólida con ...Be7 y ...Nbd7. El plan es e4 igual.',tags:['def','sol'],lv:3,m:[
+['d4','d4 controla el centro.'],['d5',''],
+['Nf3','Nf3 desarrolla.'],['Nf6',''],
+['e3','e3 sostiene d4.'],['e6',''],
+['Bd3','Bd3 apunta a h7.'],['Be7',''],
+['c3','c3 forma la pirámide.'],['O-O',''],
+['Nbd2','Nbd2 apoya e4.'],['Nbd7',''],
+['O-O','Enroque.'],['c5',''],
+['e4','e4: ruptura temática.']]},
+
+{id:'s16',t:'16. vs Cambridge Springs',d:'...Qa5 presiona d2 y c3. Responde con Qc2.',tags:['def'],lv:4,m:[
+['d4','d4 controla el centro.'],['d5',''],
+['Nf3','Nf3 desarrolla.'],['Nf6',''],
+['e3','e3 sostiene d4.'],['e6',''],
+['Bd3','Bd3 apunta a h7.'],['c5',''],
+['c3','c3 forma la pirámide.'],['Nc6',''],
+['Nbd2','Nbd2 apoya e4.'],['Qa5',''],
+['Qc2','Qc2: defiende el caballo de d2 y prepara el enroque.'],['cxd4',''],
+['cxd4','cxd4: recaptura con el peón c.'],['Bd6',''],
+['O-O','Enroque.'],['O-O',''],
+['e4','e4: ruptura temática.']]},
+
+{id:'s17',t:'17. vs Ragozin',d:'...Bb4+ presiona el centro. Responde con Bd2.',tags:['def'],lv:4,m:[
+['d4','d4 controla el centro.'],['d5',''],
+['Nf3','Nf3 desarrolla.'],['Nf6',''],
+['e3','e3 sostiene d4.'],['e6',''],
+['Bd3','Bd3 apunta a h7.'],['Bb4+',''],
+['Bd2','Bd2: bloquea el jaque y prepara el enroque.'],['Bd6',''],
+['c3','c3 forma la pirámide.'],['O-O',''],
+['Nbd2','Nbd2 apoya e4.'],['c5',''],
+['O-O','Enroque.'],['Nc6',''],
+['e4','e4: ruptura temática.']]},
+
+{id:'s18',t:'18. vs ...Ne4 (caballo centralizado)',d:'Las negras plantan un caballo en e4. Cámbialo con Nxe4.',tags:['def'],lv:4,m:[
+['d4','d4 controla el centro.'],['Nf6',''],
+['Nf3','Nf3 desarrolla.'],['e6',''],
+['e3','e3 sostiene d4.'],['Ne4',''],
+['Bd3','Bd3: apunta a h7 y presiona e4.'],['d5',''],
+['Nbd2','Nbd2: apoya e4 y ataca el caballo negro.'],['f5',''],
+['O-O','Enroque.'],['Bd6',''],
+['c3','c3 forma la pirámide.'],['O-O',''],
+['Nxe4','Nxe4: cambia el caballo centralizado.'],['dxe4',''],
+['Bxe4','Bxe4: recaptura, eliminando el peón central.'],['Qe7',''],
+['b3','b3: prepara Bb2 para presionar e5.']]},
+
+{id:'s19',t:'19. vs Gambito Albin (1...e5)',d:'1...e5!? es un contragambito. Acepta con dxe5.',tags:['def','gam'],lv:3,m:[
+['d4','d4 controla el centro.'],['d5',''],
+['c3','c3: sólido, evita complicaciones.'],['e5',''],
+['dxe5','dxe5: acepta el gambito.'],['d4',''],
+['Nf3','Nf3 desarrolla y controla e5.'],['Nc6',''],
+['Nbd2','Nbd2 apoya e5.'],['Bg4',''],
+['e3','e3: ataca d4 y libera el alfil.'],['Qd7',''],
+['exd4','exd4: recaptura con el peón.'],['Nxd4',''],
+['Nxd4','Nxd4: cambia el caballo activo negro.'],['Qxd4',''],
+['Qb3','Qb3: ataca la dama y prepara el desarrollo con ventaja.']]},
+
+{id:'s20',t:'20. vs Chigorin (1...Nc6)',d:'Las negras desarrollan el caballo a c6. Responde con Bb5.',tags:['def'],lv:4,m:[
+['d4','d4 controla el centro.'],['Nc6',''],
+['Nf3','Nf3 desarrolla.'],['d5',''],
+['e3','e3 sostiene d4.'],['Bg4',''],
+['Bb5','Bb5: aprovecha la posición del caballo en c6.'],['e6',''],
+['h3','h3: expulsa el alfil negro.'],['Bh5',''],
+['O-O','Enroque.'],['Bd6',''],
+['c4','c4: ataca d5 y abre el centro.'],['Nge7',''],
+['Nc3','Nc3: desarrolla el caballo con presión sobre d5.'],['O-O',''],
+['cxd5','cxd5: cambia en el centro.'],['exd5',''],
+['Ne2','Ne2: caballo activo hacia f4 o g3.']]},
+
+{id:'s21',t:'21. vs Nimzo-India',d:'1...Nf6 2...e6 3...Bb4. Defiende con Bd2.',tags:['def','ind'],lv:5,m:[
+['d4','d4 controla el centro.'],['Nf6',''],
+['Nf3','Nf3 desarrolla.'],['e6',''],
+['e3','e3 sostiene d4.'],['Bb4+',''],
+['Bd2','Bd2: bloquea el jaque y prepara el desarrollo.'],['Bxd2+',''],
+['Qxd2','Qxd2: recaptura con la dama.'],['O-O',''],
+['Bd3','Bd3 apunta a h7.'],['d5',''],
+['c3','c3 forma la pirámide.'],['c5',''],
+['Nbd2','Nbd2 apoya e4.'],['Nc6',''],
+['O-O','Enroque.'],['Qe7',''],
+['e4','e4: ruptura temática.']]},
+
+{id:'s22',t:'22. vs India de Rey',d:'1...Nf6 2...g6 3...Bg7 4...O-O 5...d6. Plan: e4 rápido.',tags:['def','ind'],lv:5,m:[
+['d4','d4 controla el centro.'],['Nf6',''],
+['Nf3','Nf3 desarrolla.'],['g6',''],
+['e3','e3 sostiene d4.'],['Bg7',''],
+['Bd3','Bd3 apunta a h7.'],['O-O',''],
+['c3','c3 forma la pirámide.'],['d6',''],
+['Nbd2','Nbd2 apoya e4.'],['Nbd7',''],
+['O-O','Enroque.'],['e5',''],
+['e4','e4: ruptura temática. Las negras tienen problemas con d5.']]},
+
+{id:'s23',t:'23. Sacrificio Bxh7+',d:'El sacrificio temático del Colle que todo jugador debe conocer.',tags:['tac'],lv:4,m:[
+['d4','d4 controla el centro.'],['d5',''],
+['Nf3','Nf3 desarrolla.'],['Nf6',''],
+['e3','e3 sostiene d4.'],['e6',''],
+['Bd3','Bd3 apunta a h7.'],['c5',''],
+['c3','c3 forma la pirámide.'],['Nc6',''],
+['Nbd2','Nbd2 apoya e4.'],['Bd6',''],
+['O-O','Enroque.'],['O-O',''],
+['e4','e4: ruptura temática.'],['cxd4',''],
+['cxd4','cxd4: recaptura.'],['dxe4',''],
+['Nxe4','Nxe4: recaptura.'],['Nxe4',''],
+['Bxe4','Bxe4: recaptura. El caballo de f6 ya no defiende h7.'],['Qc7',''],
+['Bxh7+','Bxh7+!: sacrificio temático.'],['Kxh7',''],
+['Ng5+','Ng5+: doble check. El rey debe moverse.'],['Kg8',''],
+['Qh5','Qh5: amenaza Qh7#.'],['f5',''],
+['Qh7#','Qh7#: ¡mate! El caballo en g5 protege la dama.']]},
+
+{id:'s24',t:'24. Sacrificio en h6',d:'Cuando el rey negro está en g8 sin defensor en h7.',tags:['tac'],lv:5,m:[
+['d4','d4 controla el centro.'],['d5',''],
+['Nf3','Nf3 desarrolla.'],['Nf6',''],
+['e3','e3 sostiene d4.'],['e6',''],
+['Bd3','Bd3 apunta a h7.'],['c5',''],
+['c3','c3 forma la pirámide.'],['Nc6',''],
+['Nbd2','Nbd2 apoya e4.'],['Bd6',''],
+['O-O','Enroque.'],['O-O',''],
+['e4','e4: ruptura temática.'],['dxe4',''],
+['Nxe4','Nxe4: recaptura.'],['Nxe4',''],
+['Bxe4','Bxe4: recaptura.'],['Qc7',''],
+['Bxh7+','Bxh7+!: sacrificio temático.'],['Kxh7',''],
+['Ng5+','Ng5+: doble check.'],
