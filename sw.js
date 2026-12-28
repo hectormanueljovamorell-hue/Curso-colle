@@ -1,11 +1,10 @@
-﻿const CACHE='colle-coach-v6';
+const CACHE='colle-v7';
 const ASSETS=[
-  './','./index.html','./manifest.json','./engineWorker.js',
-  'https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.min.js',
-  'https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js'
+  './','./index.html','./manifest.json',
+  'https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.min.js'
 ];
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS).then(()=>self.skipWaiting())));
+  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
   e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
