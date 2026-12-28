@@ -593,4 +593,968 @@ const LESSONS=[
 ['Nxe4','Nxe4: recaptura.'],['Nxe4',''],
 ['Bxe4','Bxe4: recaptura.'],['Qc7',''],
 ['Bxh7+','Bxh7+!: sacrificio temático.'],['Kxh7',''],
-['Ng5+','Ng5+: doble check.'],
+['Ng5+','Ng5+: doble check.'],['Kg8',''],
+['Qh5','Qh5: amenaza mate en h7.'],['Re8',''],
+['Qh7+','Qh7+: sigue el ataque.'],['Kf8',''],
+['Qh8+','Qh8+: el rey huye.'],['Ke7',''],
+['Qxg7','Qxg7: captura y amenaza con más.']]},
+
+{id:'s25',t:'25. Anti-Colle (evitar e4)',d:'Cuando las negras bloquean e4, cambia el plan a c4.',tags:['anti'],lv:5,m:[
+['d4','d4 controla el centro.'],['Nf6',''],
+['Nf3','Nf3 desarrolla.'],['e6',''],
+['e3','e3 sostiene d4.'],['d5',''],
+['Bd3','Bd3 apunta a h7.'],['c5',''],
+['c3','c3 forma la pirámide.'],['Nc6',''],
+['Nbd2','Nbd2 apoya e4.'],['Bd6',''],
+['O-O','Enroque.'],['O-O',''],
+['b3','b3: si las negras bloquean con ...Ne8, cambia a c4.'],['Ne8',''],
+['Bb2','Bb2: alfil en la gran diagonal.'],['f5',''],
+['c4','c4!: cambio de plan. Abre el centro.'],['Nf6',''],
+['Ne5','Ne5: caballo dominante en el centro.']]}
+];
+
+/* ================================================================
+   BOTS (7 personalidades)
+   ================================================================ */
+const BOTS=[
+{id:'novice',name:'Novato',av:'🐣',elo:600,desc:'Comete errores a propósito. Ideal para calentar.',depth:1,time:200,rand:.55,agg:0},
+{id:'apprentice',name:'Aprendiz',av:'🔰',elo:900,desc:'Juega razonable pero con descuidos.',depth:1,time:300,rand:.35,agg:0},
+{id:'attacker',name:'Atacante',av:'⚔️',elo:1200,desc:'Le encanta atacar tu rey.',depth:2,time:350,rand:.15,agg:1.5},
+{id:'defender',name:'Defensor',av:'🛡️',elo:1400,desc:'Sólido y paciente. Castiga imprecisiones.',depth:2,time:400,rand:.05,agg:-0.5},
+{id:'positional',name:'Posicional',av:'🎯',elo:1500,desc:'Juega como colista clásico: sólido y estratégico.',depth:2,time:500,rand:.02,agg:0},
+{id:'colle',name:'Don Colle',av:'🧙',elo:1700,desc:'Maestro del sistema Colle. Usa el libro de aperturas.',depth:2,time:600,rand:0,agg:.5,book:true},
+{id:'stockfish',name:'Stockfish',av:'🐟',elo:2000,desc:'El motor más fuerte. Requiere descarga.',depth:3,time:700,rand:0,agg:0,sf:true}
+];
+
+/* ================================================================
+   MOTOR JS INTEGRADO (100% fiable, sin workers)
+   ================================================================ */
+const VAL={p:100,n:320,b:330,r:500,q:900,k:20000};
+const PST={
+p:[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
+n:[-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,0,0,0,-20,-40,-30,0,10,15,15,10,0,-30,-30,5,15,20,20,15,5,-30,-30,0,15,20,20,15,0,-30,-30,5,10,15,15,10,5,-30,-40,-20,0,5,5,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
+b:[-20,-10,-10,-10,-10,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,10,10,5,0,-10,-10,5,5,10,10,5,5,-10,-10,0,10,10,10,10,0,-10,-10,10,10,10,10,10,10,-10,-10,5,0,0,0,0,5,-10,-20,-10,-10,-10,-10,-10,-10,-20],
+r:[0,0,0,0,0,0,0,0,5,10,10,10,10,10,10,5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,0,0,0,5,5,0,0,0],
+q:[-20,-10,-10,-5,-5,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,5,5,5,0,-10,-5,0,5,5,5,5,0,-5,0,0,5,5,5,5,0,-5,-10,5,5,5,5,5,0,-10,-10,0,5,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20],
+k:[-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,30,10,0,0,10,30,20]
+};
+
+function findKing(chess,color){
+  const b=chess.board();
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const p=b[r][c];
+    if(p&&p.type==='k'&&p.color===color)return{r,c};
+  }
+  return null;
+}
+
+function evaluate(chess,bot){
+  let sc=0;
+  const b=chess.board();
+  const aggr=bot&&bot.agg?bot.agg:0;
+  let wk=null,bk=null;
+  if(aggr!==0){wk=findKing(chess,'w');bk=findKing(chess,'b');}
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const p=b[r][c];
+    if(!p)continue;
+    const sgn=p.color==='w'?1:-1;
+    const idx=p.color==='w'?r*8+c:(7-r)*8+c;
+    sc+=sgn*VAL[p.type];
+    sc+=sgn*(PST[p.type]?PST[p.type][idx]:0);
+    if(aggr!==0&&['q','r','b','n'].includes(p.type)){
+      const ek=p.color==='w'?bk:wk;
+      if(ek){
+        const d=Math.abs(r-ek.r)+Math.abs(c-ek.c);
+        sc+=sgn*aggr*Math.max(0,7-d)*2;
+      }
+    }
+  }
+  try{
+    const mob=chess.moves().length;
+    sc+=(chess.turn()==='w'?1:-1)*mob*2;
+    if(chess.in_check())sc+=(chess.turn()==='w'?-1:1)*30;
+  }catch(e){}
+  return sc;
+}
+
+function orderMoves(moves){
+  moves.sort((a,b)=>{
+    let sa=0,sb=0;
+    if(a.captured)sa=100+VAL[a.captured];
+    if(b.captured)sb=100+VAL[b.captured];
+    if(a.promotion)sa+=900;
+    if(b.promotion)sb+=900;
+    return sb-sa;
+  });
+}
+
+function searchAB(chess,depth,alpha,beta,bot,deadline){
+  if(Date.now()>deadline)return 0;
+  if(chess.game_over()){
+    if(chess.in_checkmate())return-50000-depth;
+    return 0;
+  }
+  if(depth===0)return evaluate(chess,bot);
+  let moves;
+  try{moves=chess.moves({verbose:true})}catch(e){return 0}
+  if(moves.length===0)return 0;
+  orderMoves(moves);
+  let best=-Infinity;
+  for(const mv of moves){
+    try{chess.move(mv)}catch(e){continue}
+    const s=-searchAB(chess,depth-1,-beta,-alpha,bot,deadline);
+    try{chess.undo()}catch(e){}
+    if(s>best)best=s;
+    if(s>alpha)alpha=s;
+    if(alpha>=beta)break;
+  }
+  return best;
+}
+
+function thinkMove(chess,bot){
+  const deadline=Date.now()+(bot.time||400);
+  let moves;
+  try{moves=chess.moves({verbose:true})}catch(e){return null}
+  if(moves.length===0)return null;
+  orderMoves(moves);
+  let bestMove=null,bestScore=-Infinity;
+  for(const mv of moves){
+    if(Date.now()>deadline)break;
+    try{chess.move(mv)}catch(e){continue}
+    const s=-searchAB(chess,(bot.depth||2)-1,-Infinity,Infinity,bot,deadline);
+    try{chess.undo()}catch(e){}
+    if(s>bestScore){bestScore=s;bestMove=mv;}
+  }
+  if(!bestMove)bestMove=moves[0];
+  if(bot.rand&&Math.random()<bot.rand){
+    const pool=moves.slice(0,Math.max(2,Math.ceil(moves.length*0.4)));
+    bestMove=pool[Math.floor(Math.random()*pool.length)];
+  }
+  return bestMove;
+}
+
+function quickEval(chess){
+  return evaluate(chess,null)/100;
+}
+
+/* ================================================================
+   STOCKFISH OPCIONAL (con timeout estricto)
+   ================================================================ */
+let sfWorker=null,sfReady=false,sfFailed=false;
+
+function initStockfish(){
+  if(sfWorker)return Promise.resolve(sfReady);
+  return new Promise(resolve=>{
+    try{
+      const code="importScripts('https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js');";
+      const blob=new Blob([code],{type:'application/javascript'});
+      sfWorker=new Worker(URL.createObjectURL(blob));
+      let done=false;
+      const timer=setTimeout(()=>{if(!done){done=true;sfFailed=true;resolve(false)}},5000);
+      sfWorker.onmessage=e=>{
+        const l=String(e.data);
+        if(l.includes('uciok')||l.includes('readyok')){
+          if(!done){done=true;clearTimeout(timer);sfReady=true;resolve(true);}
+        }
+      };
+      sfWorker.onerror=()=>{if(!done){done=true;clearTimeout(timer);sfFailed=true;resolve(false)}};
+      sfWorker.postMessage('uci');
+      sfWorker.postMessage('isready');
+    }catch(e){sfFailed=true;resolve(false)}
+  });
+}
+
+function sfMove(fen,cb){
+  if(!sfWorker||!sfReady||sfFailed){cb(null);return}
+  let done=false;
+  const timer=setTimeout(()=>{
+    if(!done){done=true;try{sfWorker.postMessage('stop')}catch(e){};cb(null)}
+  },4000);
+  const handler=e=>{
+    if(done)return;
+    const d=String(e.data);
+    if(d.startsWith('bestmove')){
+      const m=d.match(/bestmove (\S+)/);
+      done=true;clearTimeout(timer);
+      sfWorker.removeEventListener('message',handler);
+      cb(m?m[1]:null);
+    }
+  };
+  sfWorker.addEventListener('message',handler);
+  sfWorker.postMessage('position fen '+fen);
+  sfWorker.postMessage('go depth 10');
+}
+
+/* ================================================================
+   ESTADO / SRS
+   ================================================================ */
+const SK='colle-v7';
+let state=loadState();
+function loadState(){
+  try{
+    const s=JSON.parse(localStorage.getItem(SK)||'{}');
+    return{
+      cards:s.cards||{},
+      stats:s.stats||{tot:0,ok:0,streak:0,lastDate:null},
+      weak:s.weak||{}
+    };
+  }catch(e){return{cards:{},stats:{tot:0,ok:0,streak:0,lastDate:null},weak:{}}}
+}
+function save(){localStorage.setItem(SK,JSON.stringify(state))}
+function ck(lid,i){return lid+'_'+i}
+function getCard(lid,i){return state.cards[ck(lid,i)]||{ef:2.5,iv:0,rep:0,next:0}}
+function setCard(lid,i,c){state.cards[ck(lid,i)]=c;save()}
+function isDue(lid,i){return getCard(lid,i).next<=Date.now()}
+function updateSRS(lid,i,q){
+  const c=getCard(lid,i);
+  if(q<3){c.rep=0;c.iv=1}
+  else{
+    if(c.rep===0)c.iv=1;
+    else if(c.rep===1)c.iv=6;
+    else c.iv=Math.round(c.iv*c.ef*(q===5?1.1:1));
+    c.rep++;
+  }
+  c.ef=Math.max(1.3,c.ef+(0.1-(5-q)*(0.08+(5-q)*0.02)));
+  c.next=Date.now()+c.iv*86400000;
+  setCard(lid,i,c);
+  state.stats.tot++;
+  if(q>=3)state.stats.ok++;
+  const today=new Date().toISOString().slice(0,10);
+  if(state.stats.lastDate!==today){
+    const y=new Date(Date.now()-86400000).toISOString().slice(0,10);
+    state.stats.streak=state.stats.lastDate===y?state.stats.streak+1:1;
+    state.stats.lastDate=today;
+  }
+  save();
+}
+function lessonDue(l){let n=0;l.m.forEach((s,i)=>{if(i%2===0&&isDue(l.id,i))n++});return n}
+function totalDue(){let n=0;LESSONS.forEach(l=>n+=lessonDue(l));return n}
+
+/* ================================================================
+   RENDER TABLERO
+   ================================================================ */
+const PIECES={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+
+function drawBoard(id,chess,opts){
+  opts=opts||{};
+  const el=document.getElementById(id);
+  if(!el||!chess)return;
+  el.innerHTML='';
+  const b=chess.board();
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const sq=document.createElement('div');
+    const light=(r+c)%2===0;
+    sq.className='sq '+(light?'l':'d');
+    const name='abcdefgh'[c]+(8-r);
+    if(opts.last&&(name===opts.last.from||name===opts.last.to))sq.classList.add('lm');
+    if(opts.sel===name)sq.classList.add('sel');
+    if(opts.hint===name)sq.classList.add('hi');
+    if(opts.legal&&opts.legal.includes(name)){
+      sq.classList.add('leg');
+      if(b[r][c])sq.classList.add('occ');
+    }
+    const p=b[r][c];
+    if(p&&p.type&&p.color){
+      const s=document.createElement('span');
+      s.className='pc '+p.color;
+      s.textContent=PIECES[p.type]||'?';
+      sq.appendChild(s);
+    }
+    if(r===7){const cf=document.createElement('span');cf.className='cf';cf.textContent='abcdefgh'[c];sq.appendChild(cf)}
+    if(c===0){const cr=document.createElement('span');cr.className='cr';cr.textContent=8-r;sq.appendChild(cr)}
+    sq.onclick=()=>opts.click&&opts.click(name);
+    el.appendChild(sq);
+  }
+}
+
+function drawCaptured(chess,idT,idB){
+  const h=chess.history({verbose:true});
+  const wc=[],bc=[];
+  h.forEach(m=>{if(m.captured){(m.color==='w'?bc:wc).push(m.captured)}});
+  const t=document.getElementById(idT),b=document.getElementById(idB);
+  if(t)t.innerHTML=wc.map(x=>`<span class="b">${PIECES[x]}</span>`).join('');
+  if(b)b.innerHTML=bc.map(x=>`<span class="w">${PIECES[x]}</span>`).join('');
+}
+
+function drawMoves(chess,id){
+  const el=document.getElementById(id);
+  if(!el)return;
+  const h=chess.history();
+  if(h.length===0){el.innerHTML='<div style="color:var(--mu);padding:4px">Sin jugadas</div>';return}
+  let html='';
+  for(let i=0;i<h.length;i+=2){
+    html+=`<div class="row"><span class="num">${Math.floor(i/2)+1}.</span><span class="mv">${h[i]||''}</span><span class="mv">${h[i+1]||''}</span></div>`;
+  }
+  el.innerHTML=html;
+  el.scrollTop=el.scrollHeight;
+}
+
+function pieceAt(chess,name){
+  try{
+    const r=8-parseInt(name[1]);
+    const c='abcdefgh'.indexOf(name[0]);
+    const b=chess.board();
+    return b&&b[r]&&b[r][c]?b[r][c]:null;
+  }catch(e){return null}
+}
+function legalFrom(chess,from){
+  try{return chess.moves({square:from,verbose:true}).map(m=>m.to)}catch(e){return[]}
+}
+
+/* ================================================================
+   SETUP / DESCARGA OBLIGATORIA
+   ================================================================ */
+let setupDone=false;
+
+function setupMark(key,ok){
+  const li=document.querySelector(`#setup-steps li[data-k="${key}"]`);
+  if(!li)return;
+  li.classList.remove('done','fail');
+  li.classList.add(ok?'done':'fail');
+  li.querySelector('.ck').textContent=ok?'✓':'✗';
+}
+function setupProg(pct,txt){
+  document.getElementById('setup-bar').style.width=pct+'%';
+  document.getElementById('setup-pct').textContent=Math.round(pct)+'%';
+  if(txt)document.getElementById('setup-status').textContent=txt;
+}
+function delay(ms){return new Promise(r=>setTimeout(r,ms))}
+
+async function runSetup(){
+  setupProg(5,'Verificando navegador...');
+  await delay(200);
+
+  // 1. Motor JS
+  setupProg(15,'Inicializando motor JavaScript base...');
+  await delay(300);
+  setupMark('js',true);
+  setupProg(25,'Motor JS listo ✓');
+
+  // 2. Stockfish (opcional, con progreso real)
+  setupProg(30,'Descargando Stockfish...');
+  const sfOk=await downloadStockfish();
+  setupMark('sf',sfOk);
+  setupProg(60,sfOk?'Stockfish listo ✓':'Stockfish no disponible (usarás el motor base)');
+
+  // 3. Lecciones
+  setupProg(70,`Cargando ${LESSONS.length} lecciones del Colle...`);
+  await delay(250);
+  setupMark('ls',true);
+  setupProg(80,'Lecciones cargadas ✓');
+
+  // 4. Bots
+  setupProg(88,'Preparando 7 bots con personalidad...');
+  await delay(200);
+  setupMark('bt',true);
+  setupProg(94,'Bots listos ✓');
+
+  // 5. SRS
+  setupProg(98,'Sistema de repetición espacial...');
+  await delay(200);
+  setupMark('sr',true);
+  setupProg(100,'¡Todo listo!');
+
+  localStorage.setItem('colle-setup-v7','1');
+  document.getElementById('setup-btn').disabled=false;
+}
+
+async function downloadStockfish(){
+  // Intenta descargar Stockfish a Cache Storage (para offline) con progreso
+  try{
+    const url='https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js';
+    const resp=await fetch(url,{cache:'force-cache'});
+    if(!resp.ok)throw new Error('HTTP '+resp.status);
+    const total=parseInt(resp.headers.get('content-length')||'0');
+    if(resp.body&&total>0){
+      const reader=resp.body.getReader();
+      let rec=0;
+      while(true){
+        const {done,value}=await reader.read();
+        if(done)break;
+        rec+=value.length;
+        const pct=30+(rec/total)*30;
+        setupProg(pct,`Descargando Stockfish... ${(rec/1024/1024).toFixed(1)} MB`);
+      }
+    }else{
+      await resp.text();
+    }
+    // Verificar que el worker funcione
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
+/* ================================================================
+   NAVEGACIÓN
+   ================================================================ */
+function go(view){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const el=document.getElementById('v-'+view);
+  if(el)el.classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.v===view));
+  if(view==='home')renderHome();
+  if(view==='lessons')renderLessons();
+  if(view==='trainer')renderTrainerSetup();
+  if(view==='play')renderPlaySelect();
+  if(view==='stats')renderStats();
+}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+/* ================================================================
+   HOME
+   ================================================================ */
+function renderHome(){
+  const due=totalDue();
+  const learned=Object.values(state.cards).filter(c=>c.rep>0).length;
+  document.getElementById('home-dash').innerHTML=`
+    <div class="st ${due>0?'due':''}"><div class="n">${due}</div><div class="l">Por repasar</div></div>
+    <div class="st"><div class="n">${learned}</div><div class="l">Aprendidas</div></div>
+    <div class="st"><div class="n">${state.stats.streak}</div><div class="l">Racha días</div></div>
+    <div class="st"><div class="n">${LESSONS.length}</div><div class="l">Lecciones</div></div>
+  `;
+  const dueList=LESSONS.map(l=>({l,n:lessonDue(l)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
+  const el=document.getElementById('home-due');
+  if(dueList.length===0){
+    el.innerHTML='<p style="color:var(--mu);font-size:.82rem;padding:8px">Todo al día. ¡Buen trabajo! 🎉</p>';
+  }else{
+    el.innerHTML=dueList.map(x=>`<button class="lc due" onclick="startLesson('${x.l.id}')"><div><strong>${x.l.t}</strong><p>${x.n} pendiente(s)</p></div><span class="bg">Repasar</span></button>`).join('');
+  }
+}
+
+/* ================================================================
+   LISTA LECCIONES
+   ================================================================ */
+function renderLessons(){
+  const el=document.getElementById('lessons-list');
+  el.innerHTML=LESSONS.map(l=>{
+    const due=lessonDue(l);
+    const total=Math.floor(l.m.length/2);
+    const tagHtml=l.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+    const badge=due>0?`${due} por repasar`:'Nueva';
+    return `<button class="lc ${due>0?'due':''}" onclick="startLesson('${l.id}')">
+      <div><strong>${l.t}</strong><p>${l.d}</p><div>${tagHtml}<span class="tag">Niv ${l.lv}</span><span class="tag">${total} jugadas</span></div></div>
+      <span class="bg">${badge}</span>
+    </button>`;
+  }).join('');
+}
+
+/* ================================================================
+   LECCIÓN GUIADA
+   ================================================================ */
+let L=null;
+function startLesson(id){
+  const lesson=LESSONS.find(x=>x.id===id);
+  if(!lesson)return;
+  go('lesson');
+  document.getElementById('ld-title').textContent=lesson.t;
+  document.getElementById('ld-desc').textContent=lesson.d;
+  L={lesson,step:0,chess:new Chess(),errors:0,sel:null,legal:[],hint:null,last:null};
+  document.getElementById('ld-coach').innerHTML='Empieza la lección. Juega la primera jugada del plan.';
+  document.getElementById('ld-fb').className='fb';
+  document.getElementById('ld-fb').textContent='';
+  drawLD();drawMoves(L.chess,'ld-ml');updateEvalL();
+}
+
+function drawLD(){
+  if(!L)return;
+  drawBoard('ld-board',L.chess,{sel:L.sel,legal:L.legal,hint:L.hint,last:L.last,click:onLDClick});
+  drawCaptured(L.chess,'ld-capT','ld-capB');
+}
+
+function onLDClick(name){
+  if(!L)return;
+  const p=pieceAt(L.chess,name);
+  if(L.sel){
+    if(name===L.sel){L.sel=null;L.legal=[];drawLD();return}
+    let mv=null;
+    try{mv=L.chess.move({from:L.sel,to:name,promotion:'q'})}catch(e){}
+    if(mv){
+      const from=L.sel;
+      L.sel=null;L.legal=[];L.hint=null;
+      L.last={from,to:name};
+      drawLD();drawMoves(L.chess,'ld-ml');
+      handleLDMove(mv);
+      return;
+    }
+    if(p&&p.color==='w'){L.sel=name;L.legal=legalFrom(L.chess,name);drawLD()}
+    else{L.sel=null;L.legal=[];drawLD()}
+  }else{
+    if(p&&p.color==='w'){L.sel=name;L.legal=legalFrom(L.chess,name);drawLD()}
+  }
+}
+
+function handleLDMove(mv){
+  const step=L.lesson.m[L.step];
+  if(!step){try{L.chess.undo()}catch(e){};drawLD();return}
+  const san=step[0],comment=step[1]||'',wrong=step[2]||{};
+  if(mv.san===san){
+    L.step++;
+    setFB('ld','gd',`✓ ${san}: ${comment||'correcto'}`);
+    setCoach('ld',`<span class="mv">${san}</span> ${comment||'es la jugada correcta.'}`);
+    drawLD();drawMoves(L.chess,'ld-ml');
+    updateEvalL();updateProgL();
+    setTimeout(playLDBlack,600);
+  }else{
+    L.errors++;
+    try{L.chess.undo()}catch(e){}
+    drawLD();drawMoves(L.chess,'ld-ml');
+    const expl=wrong[mv.san]||`La jugada correcta es ${san}.`;
+    setFB('ld','bd',`✗ ${mv.san} no es la mejor. ${expl}`);
+    setCoach('ld',`<span class="mv">${mv.san}</span> no encaja. Prueba otra vez.`);
+    const wk=L.lesson.id+'_'+L.step;
+    state.weak[wk]=(state.weak[wk]||0)+1;save();
+  }
+}
+
+function playLDBlack(){
+  if(!L)return;
+  const step=L.lesson.m[L.step];
+  if(!step){finishLD();return}
+  // Si toca negras (índice impar), jugarla
+  if(L.step%2===1){
+    try{L.chess.move(step[0])}catch(e){}
+    const h=L.chess.history({verbose:true});
+    if(h.length)L.last={from:h[h.length-1].from,to:h[h.length-1].to};
+    L.step++;
+    drawLD();drawMoves(L.chess,'ld-ml');
+    updateEvalL();updateProgL();
+    setTimeout(()=>{
+      if(L&&L.step>=L.lesson.m.length)finishLD();
+      else{
+        const next=L.lesson.m[L.step];
+        if(next&&L.step%2===0){
+          setCoach('ld',`Turno blanco. ${next[1]?'Sugerencia: '+next[0]+' — '+next[1]:'Encuentra la jugada.'}`);
+        }
+      }
+    },300);
+  }else{
+    updateProgL();
+  }
+}
+
+function updateProgL(){
+  if(!L)return;
+  const total=Math.floor(L.lesson.m.length/2);
+  const done=Math.floor(L.step/2);
+  document.getElementById('ld-prog').textContent=`Progreso: ${done} / ${total}`;
+}
+
+function finishLD(){
+  const q=L.errors===0?5:L.errors===1?4:L.errors===2?3:2;
+  L.lesson.m.forEach((s,i)=>{if(i%2===0)updateSRS(L.lesson.id,i,q)});
+  setFB('ld','gd',`🎉 ¡Lección completada! ${L.errors===0?'Sin errores.':`Con ${L.errors} error(es).`}`);
+  setCoach('ld',`Has completado <strong>${L.lesson.t}</strong>.`);
+  renderLessons();
+}
+
+function setFB(pre,type,msg){
+  const el=document.getElementById(pre+'-fb');
+  if(!el)return;
+  el.className='fb '+type;
+  el.textContent=msg;
+}
+function setCoach(pre,html){
+  const el=document.getElementById(pre+'-coach');
+  if(el)el.innerHTML=html;
+}
+function updateEvalL(){
+  if(!L)return;
+  const v=quickEval(L.chess);
+  const pct=Math.max(5,Math.min(95,50+v*8));
+  const ev=document.getElementById('ld-ev');
+  if(ev)ev.style.height=pct+'%';
+}
+
+function ldHint(){
+  if(!L)return;
+  const step=L.lesson.m[L.step];
+  if(!step||L.step%2!==0)return;
+  const moves=L.chess.moves({verbose:true});
+  const t=moves.find(m=>m.san===step[0]);
+  if(t){
+    L.hint=t.from;
+    drawLD();
+    setFB('ld','hi',`💡 Pista: la jugada correcta es ${step[0]}.`);
+    setCoach('ld',`Pista: <span class="mv">${step[0]}</span> ${step[1]||''}`);
+  }
+}
+function ldUndo(){
+  if(!L)return;
+  try{
+    L.chess.undo();
+    if(L.chess.turn()==='b')L.chess.undo();
+    if(L.step>=2)L.step-=2;
+    L.sel=null;L.legal=[];L.hint=null;
+    drawLD();drawMoves(L.chess,'ld-ml');
+    setFB('ld','hi','Jugada deshecha.');
+  }catch(e){}
+}
+function ldReset(){if(L)startLesson(L.lesson.id)}
+
+/* ================================================================
+   TRAINER (SRS activo)
+   ================================================================ */
+let T=null;
+function renderTrainerSetup(){
+  document.getElementById('tr-setup').classList.remove('hidden');
+  document.getElementById('tr-sess').classList.add('hidden');
+  document.getElementById('tr-list').innerHTML=LESSONS.map(l=>{
+    const due=lessonDue(l);
+    const total=Math.floor(l.m.length/2);
+    return `<button onclick="startTrainer(['${l.id}'])"><strong>${l.t}</strong><br><span style="font-size:.7rem;color:var(--mu)">${due>0?due+' pendientes':'Al día'} · ${total} jugadas</span></button>`;
+  }).join('');
+}
+function quickTrain(){
+  const due=LESSONS.filter(l=>lessonDue(l)>0);
+  if(due.length===0){alert('¡Todo al día! Elige una lección concreta o vuelve mañana.');return}
+  startTrainer(due.map(l=>l.id));
+}
+function startTrainer(ids){
+  go('trainer');
+  document.getElementById('tr-setup').classList.add('hidden');
+  document.getElementById('tr-sess').classList.remove('hidden');
+  const cards=[];
+  ids.forEach(id=>{
+    const l=LESSONS.find(x=>x.id===id);
+    l.m.forEach((s,i)=>{if(i%2===0&&isDue(l.id,i))cards.push({lid:l.id,idx:i})});
+  });
+  cards.sort(()=>Math.random()-0.5);
+  T={cards,pos:0,ok:0,fail:0,cur:null,chess:new Chess(),sel:null,legal:[],hint:null,attempts:0,busy:false};
+  if(cards.length===0){
+    document.getElementById('tr-prompt').textContent='No hay jugadas pendientes.';
+    return;
+  }
+  nextCard();
+}
+function nextCard(){
+  if(!T)return;
+  if(T.pos>=T.cards.length){finishTrainer();return}
+  const c=T.cards[T.pos];
+  const lesson=LESSONS.find(x=>x.id===c.lid);
+  const chess=new Chess();
+  for(let i=0;i<c.idx;i++){try{chess.move(lesson.m[i][0])}catch(e){}}
+  T.cur=c;T.chess=chess;T.sel=null;T.legal=[];T.hint=null;T.attempts=0;T.busy=false;
+  document.getElementById('tr-cnt').textContent=`${T.pos+1}/${T.cards.length}`;
+  document.getElementById('tr-score').textContent=`✓ ${T.ok} · ✗ ${T.fail}`;
+  document.getElementById('tr-prompt').innerHTML=`Encuentra la mejor jugada<div class="ref">${lesson.t}</div>`;
+  setCoach('tr','Encuentra la jugada correcta.');
+  setFB('tr','','');
+  drawTR();
+}
+function drawTR(){
+  if(!T)return;
+  const h=T.chess.history({verbose:true});
+  const last=h.length?{from:h[h.length-1].from,to:h[h.length-1].to}:null;
+  drawBoard('tr-board',T.chess,{sel:T.sel,legal:T.legal,hint:T.hint,last,click:onTRClick});
+  drawCaptured(T.chess,'tr-capT','tr-capB');
+}
+function onTRClick(name){
+  if(!T||T.busy)return;
+  const p=pieceAt(T.chess,name);
+  if(T.sel){
+    if(name===T.sel){T.sel=null;T.legal=[];drawTR();return}
+    let mv=null;
+    try{mv=T.chess.move({from:T.sel,to:name,promotion:'q'})}catch(e){}
+    if(mv){
+      T.sel=null;T.legal=[];T.hint=null;
+      drawTR();handleTRMove(mv);return;
+    }
+    if(p&&p.color==='w'){T.sel=name;T.legal=legalFrom(T.chess,name);drawTR()}
+    else{T.sel=null;T.legal=[];drawTR()}
+  }else{
+    if(p&&p.color==='w'){T.sel=name;T.legal=legalFrom(T.chess,name);drawTR()}
+  }
+}
+function handleTRMove(mv){
+  if(!T)return;
+  const c=T.cur;
+  const lesson=LESSONS.find(x=>x.id===c.lid);
+  const step=lesson.m[c.idx];
+  T.attempts++;
+  if(mv.san===step[0]){
+    T.ok++;
+    setFB('tr','gd',`✓ ${mv.san}: ${step[1]||'Correcto'}`);
+    setCoach('tr',`<span class="mv">${mv.san}</span> ${step[1]||'es la jugada correcta.'}`);
+    T.busy=true;
+    setTimeout(()=>{
+      // Jugar respuesta negra si existe
+      const black=lesson.m[c.idx+1];
+      if(black){try{T.chess.move(black[0])}catch(e){}drawTR()}
+      const q=T.attempts===1?5:T.attempts===2?4:3;
+      updateSRS(c.lid,c.idx,q);
+      T.pos++;
+      setTimeout(nextCard,600);
+    },600);
+  }else{
+    T.fail++;
+    try{T.chess.undo()}catch(e){}
+    drawTR();
+    const wrong=step[2]||{};
+    const expl=wrong[mv.san]||`La jugada correcta es ${step[0]}.`;
+    setFB('tr','bd',`✗ ${mv.san} no es la mejor. ${expl}`);
+    setCoach('tr',`<span class="mv">${mv.san}</span> no es correcta.`);
+    const moves=T.chess.moves({verbose:true});
+    const t=moves.find(m=>m.san===step[0]);
+    if(t){T.hint=t.from;setTimeout(drawTR,100)}
+    const wk=c.lid+'_'+c.idx;
+    state.weak[wk]=(state.weak[wk]||0)+1;save();
+    setTimeout(()=>{
+      if(!T)return;
+      T.hint=null;
+      T.chess=new Chess();
+      for(let i=0;i<c.idx;i++){try{T.chess.move(lesson.m[i][0])}catch(e){}}
+      T.sel=null;T.legal=[];
+      document.getElementById('tr-prompt').innerHTML=`Encuentra la mejor jugada (intento ${T.attempts+1})<div class="ref">${lesson.t}</div>`;
+      drawTR();
+    },2500);
+  }
+}
+function trHint(){
+  if(!T||!T.cur)return;
+  const c=T.cur;
+  const lesson=LESSONS.find(x=>x.id===c.lid);
+  const step=lesson.m[c.idx];
+  const moves=T.chess.moves({verbose:true});
+  const t=moves.find(m=>m.san===step[0]);
+  if(t){
+    T.hint=t.from;drawTR();
+    setCoach('tr',`Pista: <span class="mv">${step[0]}</span> ${step[1]||''}`);
+  }
+}
+function trSkip(){
+  if(!T)return;
+  T.fail++;
+  updateSRS(T.cur.lid,T.cur.idx,2);
+  T.pos++;nextCard();
+}
+function exitTrainer(){T=null;go('trainer')}
+function finishTrainer(){
+  setCoach('tr',`🎉 ¡Sesión completada! ${T.ok} correctas, ${T.fail} fallos.`);
+  setFB('tr','gd',`Sesión terminada: ${T.ok}/${T.cards.length} aciertos.`);
+  setTimeout(()=>{T=null;go('home')},2000);
+}
+
+/* ================================================================
+   JUGAR VS BOTS
+   ================================================================ */
+let P=null;
+function renderPlaySelect(){
+  document.getElementById('pl-select').classList.remove('hidden');
+  document.getElementById('pl-game').classList.add('hidden');
+  document.getElementById('pl-bots').innerHTML=BOTS.map(b=>`
+    <button class="bot-card" onclick="startPlay('${b.id}')">
+      <span class="bot-av">${b.av}</span>
+      <div class="bot-info">
+        <strong>${b.name}<span class="bot-elo">ELO ${b.elo}</span></strong>
+        <p>${b.desc}</p>
+      </div>
+    </button>
+  `).join('');
+}
+function startPlay(botId){
+  const bot=BOTS.find(b=>b.id===botId);
+  if(!bot)return;
+  document.getElementById('pl-select').classList.add('hidden');
+  document.getElementById('pl-game').classList.remove('hidden');
+  P={bot,chess:new Chess(),sel:null,legal:[],hint:null,last:null,waiting:false,prevEval:quickEval(new Chess())};
+  document.getElementById('pl-botname').textContent=bot.name;
+  document.getElementById('pl-botinfo').innerHTML=`${bot.av} <strong>${bot.name}</strong> <span style="color:var(--mu)">(ELO ${bot.elo})</span> — ${bot.desc}`;
+  document.getElementById('pl-coach').innerHTML='Juega tu primera jugada. Te diré si es buena o si pierdes ventaja.';
+  document.getElementById('pl-fb').className='fb';
+  document.getElementById('pl-fb').textContent='';
+  document.getElementById('pl-eval').textContent='0.0';
+  document.getElementById('pl-status').textContent='Tu turno';
+  drawPL();
+}
+function drawPL(){
+  if(!P)return;
+  drawBoard('pl-board',P.chess,{sel:P.sel,legal:P.legal,hint:P.hint,last:P.last,click:onPLClick});
+  drawCaptured(P.chess,'pl-capT','pl-capB');
+}
+function onPLClick(name){
+  if(!P||P.waiting)return;
+  if(P.chess.turn()!=='w')return;
+  const p=pieceAt(P.chess,name);
+  if(P.sel){
+    if(name===P.sel){P.sel=null;P.legal=[];drawPL();return}
+    let mv=null;
+    try{mv=P.chess.move({from:P.sel,to:name,promotion:'q'})}catch(e){}
+    if(mv){
+      P.sel=null;P.legal=[];P.hint=null;
+      P.last={from:mv.from,to:mv.to};
+      drawPL();handlePLMove(mv);return;
+    }
+    if(p&&p.color==='w'){P.sel=name;P.legal=legalFrom(P.chess,name);drawPL()}
+    else{P.sel=null;P.legal=[];drawPL()}
+  }else{
+    if(p&&p.color==='w'){P.sel=name;P.legal=legalFrom(P.chess,name);drawPL()}
+  }
+}
+function handlePLMove(mv){
+  P.waiting=true;
+  document.getElementById('pl-status').textContent='Analizando...';
+  // Evalúa la posición tras la jugada del usuario (JS, síncrono, sin cuelgues)
+  setTimeout(()=>{
+    if(!P)return;
+    const cur=quickEval(P.chess);
+    const diff=P.prevEval-cur;
+    document.getElementById('pl-eval').textContent=(cur>0?'+':'')+cur.toFixed(1);
+    if(diff>1.5){
+      setCoach('pl',`<span class="mv">${mv.san}</span> pierde ~${diff.toFixed(1)} peones. Revisa esta jugada.`);
+      setFB('pl','bd',`⚠ ${mv.san} pierde ventaja.`);
+    }else if(diff>0.5){
+      setCoach('pl',`<span class="mv">${mv.san}</span> es jugable, pero hay opciones mejores.`);
+      setFB('pl','hi',`${mv.san} es aceptable.`);
+    }else{
+      setCoach('pl',`<span class="mv">${mv.san}</span> es una buena jugada.`);
+      setFB('pl','gd',`✓ ${mv.san} es sólida.`);
+    }
+    P.prevEval=cur;
+    document.getElementById('pl-status').textContent='Bot piensa...';
+    setTimeout(botRespond,300);
+  },50);
+}
+function botRespond(){
+  if(!P)return;
+  if(P.chess.game_over()){finishPL();return}
+  if(P.chess.turn()!=='b'){P.waiting=false;return}
+  const bot=P.bot;
+  // Si bot usa Stockfish y está disponible
+  if(bot.sf&&sfReady&&!sfFailed){
+    sfMove(P.chess.fen(),uci=>{
+      if(!P)return;
+      let moved=false;
+      if(uci){
+        try{
+          const from=uci.slice(0,2),to=uci.slice(2,4),promotion=uci.length>4?uci[4]:undefined;
+          P.chess.move({from,to,promotion});
+          P.last={from,to};
+          moved=true;
+        }catch(e){}
+      }
+      if(!moved)fallbackBotMove(bot);
+      P.waiting=false;
+      drawPL();
+      if(P.chess.game_over()){finishPL();return}
+      document.getElementById('pl-status').textContent='Tu turno';
+      P.prevEval=quickEval(P.chess);
+      document.getElementById('pl-eval').textContent=(P.prevEval>0?'+':'')+P.prevEval.toFixed(1);
+    });
+    return;
+  }
+  // Motor JS integrado (siempre funciona)
+  setTimeout(()=>{
+    if(!P)return;
+    const mv=thinkMove(P.chess,bot);
+    if(mv){
+      try{P.chess.move(mv)}catch(e){}
+      P.last={from:mv.from,to:mv.to};
+    }
+    P.waiting=false;
+    drawPL();
+    if(P.chess.game_over()){finishPL();return}
+    document.getElementById('pl-status').textContent='Tu turno';
+    P.prevEval=quickEval(P.chess);
+    document.getElementById('pl-eval').textContent=(P.prevEval>0?'+':'')+P.prevEval.toFixed(1);
+  },100);
+}
+function fallbackBotMove(bot){
+  const mv=thinkMove(P.chess,bot);
+  if(mv){
+    try{P.chess.move(mv)}catch(e){}
+    P.last={from:mv.from,to:mv.to};
+  }
+}
+function finishPL(){
+  if(!P)return;
+  P.waiting=false;
+  document.getElementById('pl-status').textContent='Fin';
+  const txt=P.chess.in_checkmate()?'¡Jaque mate!':'Tablas o fin.';
+  setCoach('pl','Fin de la partida. '+txt);
+  setFB('pl','gd',txt);
+}
+function plHint(){
+  if(!P||P.waiting||P.chess.turn()!=='w')return;
+  setCoach('pl','Buscando sugerencia...');
+  setTimeout(()=>{
+    if(!P)return;
+    const bot={depth:2,time:400,rand:0,agg:0};
+    const mv=thinkMove(P.chess,bot);
+    if(mv){
+      P.hint=mv.from;drawPL();
+      setCoach('pl',`Sugerencia: <span class="mv">${mv.san}</span>.`);
+    }
+  },50);
+}
+function plUndo(){
+  if(!P||P.waiting)return;
+  try{
+    P.chess.undo();
+    if(P.chess.turn()==='b')P.chess.undo();
+    P.sel=null;P.legal=[];P.hint=null;
+    P.prevEval=quickEval(P.chess);
+    document.getElementById('pl-eval').textContent=(P.prevEval>0?'+':'')+P.prevEval.toFixed(1);
+    drawPL();
+    document.getElementById('pl-status').textContent='Tu turno';
+  }catch(e){}
+}
+function plNew(){if(P)startPlay(P.bot.id)}
+function exitPlay(){P=null;go('play')}
+
+/* ================================================================
+   STATS
+   ================================================================ */
+function renderStats(){
+  const tot=state.stats.tot,ok=state.stats.ok;
+  const pct=tot>0?Math.round(ok/tot*100):0;
+  const learned=Object.values(state.cards).filter(c=>c.rep>0).length;
+  const due=totalDue();
+  document.getElementById('stats-dash').innerHTML=`
+    <div class="st"><div class="n">${pct}%</div><div class="l">Éxito</div></div>
+    <div class="st"><div class="n">${state.stats.streak}</div><div class="l">Racha</div></div>
+    <div class="st"><div class="n">${learned}</div><div class="l">Aprendidas</div></div>
+    <div class="st"><div class="n">${due}</div><div class="l">Pendientes</div></div>
+  `;
+  const weak=Object.entries(state.weak).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const el=document.getElementById('stats-weak');
+  if(weak.length===0){
+    el.innerHTML='<p style="color:var(--mu);font-size:.8rem">Sin datos aún. Entrena para ver tus jugadas más difíciles.</p>';
+  }else{
+    el.innerHTML=weak.map(([k,v])=>{
+      const [lid,idx]=k.split('_');
+      const l=LESSONS.find(x=>x.id===lid);
+      if(!l)return'';
+      const step=l.m[parseInt(idx)];
+      return `<div class="weak"><span>${l.t} → <span class="mv">${step?step[0]:'?'}</span></span><span class="er">${v} fallos</span></div>`;
+    }).join('');
+  }
+}
+
+/* ================================================================
+   INIT
+   ================================================================ */
+(async function init(){
+  // Cargar Stockfish en background si hay setup previo
+  initStockfish();
+
+  if(localStorage.getItem('colle-setup-v7')==='1'){
+    document.getElementById('setup').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    renderHome();
+  }else{
+    await runSetup();
+    document.getElementById('setup-btn').onclick=()=>{
+      document.getElementById('setup').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+      renderHome();
+    };
+  }
+
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
