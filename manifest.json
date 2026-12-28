@@ -1,7 +1,7 @@
-﻿{
-  "name": "Colle Coach · Entrenador Personal",
-  "short_name": "Colle Coach",
-  "description": "Entrenador Chessable-style del sistema Colle con SRS y Stockfish",
+{
+  "name": "Colle Coach",
+  "short_name": "Colle",
+  "description": "Entrenador del sistema Colle con bots y SRS",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -10,7 +10,7 @@
   "lang": "es",
   "icons": [
     {
-      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzE2MTUxMiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTglIiBmb250LXNpemU9IjMwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InNlcmlmIj7wn5GQPC90ZXh0Pjwvc3ZnPg==",
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzE2MTUxMiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTglIiBmb250LXNpemU9IjMwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+4pmfPC90ZXh0Pjwvc3ZnPg==",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
